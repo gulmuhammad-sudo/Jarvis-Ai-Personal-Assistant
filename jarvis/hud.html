@@ -44,15 +44,15 @@
   color-scheme: dark;
 }
 /* ---------- light theme (Settings → Theme, or the sun/moon button at the top) ---------- */
-:root[data-theme="light"] {
-  --bg: #eef2f6; --surface: #ffffff; --surface-2: #f4f7fa;
-  --text: #0f1b2a; --muted: #4c5c6e; --dim: #7a8899;
-  --cyan: #0369a1; --green: #15803d; --amber: #b45309; --red: #dc2626; --violet: #6d28d9; --blue: #1d4ed8;
-  --c-accent: 3, 105, 161; --c-green: 22, 163, 74; --c-amber: 217, 119, 6; --c-red: 220, 38, 38;
-  --c-ink: 20, 45, 75; --c-fill: 20, 45, 75;
-  --bg-glow: #f9fbfd; --head: #3b4b5d; --mic-hi: #ffffff; --mic-lo: #e7edf3; --hero-glow: #e3eef8; --hero-ink: #0b2236;
-  --chip-bg: rgba(255, 255, 255, .75); --glass: rgba(255, 255, 255, .88); --code: #075985; --err-ink: #991b1b; --warn-ink: #92400e;
-  --alert-red: #fff1f1; --alert-amber: #fff8e8; --shadow: rgba(15, 30, 50, .18);
+:root[data-theme="light"] {               /* white + blue */
+  --bg: #eef4fd; --surface: #ffffff; --surface-2: #f3f7fe;
+  --text: #0b1a33; --muted: #43536b; --dim: #75849b;
+  --cyan: #1d5fe0; --green: #15803d; --amber: #b45309; --red: #dc2626; --violet: #4f46e5; --blue: #1e40af;
+  --c-accent: 29, 95, 224; --c-green: 22, 163, 74; --c-amber: 217, 119, 6; --c-red: 220, 38, 38;
+  --c-ink: 22, 52, 104; --c-fill: 29, 95, 224;
+  --bg-glow: #ffffff; --head: #1e3a6e; --mic-hi: #ffffff; --mic-lo: #e6eefc; --hero-glow: #e4edff; --hero-ink: #0b2a66;
+  --chip-bg: rgba(255, 255, 255, .85); --glass: rgba(255, 255, 255, .94); --code: #1d4ed8; --err-ink: #991b1b; --warn-ink: #92400e;
+  --alert-red: #fff1f1; --alert-amber: #fff8e8; --shadow: rgba(22, 52, 104, .16);
   color-scheme: light;
 }
 :root[data-theme="light"] body::after { opacity: .025; }
@@ -445,7 +445,7 @@ h4.sec { font-family: var(--sans); font-size: 12px; letter-spacing: .14em; color
 .tprev { height: 58px; border-radius: 8px; border: 1px solid var(--hair-2); display: grid; grid-template-columns: 24px 1fr; grid-template-rows: 1fr 1fr; gap: 4px; padding: 5px; }
 .tprev i { border-radius: 4px; } .tprev .s { grid-row: span 2; }
 .tprev.dark { background: #05080c; } .tprev.dark i { background: #142130; } .tprev.dark .a { background: #5ccfff; }
-.tprev.light { background: #eef2f6; } .tprev.light i { background: #fff; box-shadow: inset 0 0 0 1px #d5dde6; } .tprev.light .a { background: #0369a1; }
+.tprev.light { background: #eef4fd; } .tprev.light i { background: #fff; box-shadow: inset 0 0 0 1px #cfdcf3; } .tprev.light .a { background: #1d5fe0; }
 .tprev.auto { background: linear-gradient(135deg, #05080c 0 50%, #eef2f6 50% 100%); }
 .tprev.auto i { background: rgba(127, 140, 155, .35); } .tprev.auto .a { background: linear-gradient(135deg, #5ccfff 50%, #0369a1 50%); }
 /* a newly plugged-in microphone: which one? */
@@ -1100,6 +1100,16 @@ body.rec .shell { padding-top: var(--recH, 38px); box-sizing: border-box; } body
 .plancard ul { margin: 0; padding: 0; } .plancard li i { font-style: normal; width: 14px; text-align: center; }
 .plancard li.doing { color: var(--cyan); } .plancard li.done { color: var(--green); } .plancard li.failed { color: var(--red); } .plancard li.skipped { color: var(--dim); text-decoration: line-through; }
 body.focus .plancard { display: none !important; }
+/* a new version: a card in the bottom-left corner */
+.upcard { left: 18px; right: auto; bottom: 84px; width: min(340px, calc(100vw - 36px)); z-index: 46; }
+body.focus .upcard:not([hidden]) { display: block !important; }
+.upcard p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.upcard .upnew { max-height: 120px; overflow: auto; font-size: 12px; color: var(--muted); margin: 0 0 10px; padding: 6px 10px; border-radius: 10px; background: var(--surface-2); }
+.upcard .upnew :is(h1, h2, h3) { font-size: 12.5px; margin: 4px 0; } .upcard .upnew ul { margin: 2px 0; padding-left: 16px; }
+.upcard .labar { height: 4px; border-radius: 4px; background: rgba(var(--c-ink), .15); overflow: hidden; margin: 4px 0 10px; }
+.upcard .labar i { display: block; height: 100%; background: var(--cyan); transition: width .5s; }
+.upcard .labtns { display: flex; gap: 8px; justify-content: flex-end; } .upcard .labtns .btn { height: 34px; }
+.upcard .err { color: var(--red); }
 /* free AI on this PC: the question, then progress */
 .lacard { top: 76px; bottom: auto; width: min(380px, calc(100vw - 36px)); max-height: calc(100vh - 100px); z-index: 46; }
 body.focus .lacard:not([hidden]) { display: block !important; }
@@ -1155,13 +1165,17 @@ body.focus .lacard:not([hidden]) { display: block !important; }
   --row: linear-gradient(180deg, rgba(var(--c-fill), .052), rgba(var(--c-fill), .017)); --row-sheen: inset 0 1px 0 rgba(255, 255, 255, .05);
   --blob1: rgba(28, 104, 150, .34); --blob2: rgba(88, 66, 160, .26); --blob3: rgba(16, 110, 120, .22);
 }
-:root[data-theme="light"] {
-  --surface: rgba(255, 255, 255, .58); --surface-2: rgba(255, 255, 255, .62); --solid: #ffffff; --pane: rgba(255, 255, 255, .86); --field: rgba(255, 255, 255, .72);
-  --hair: rgba(var(--c-ink), .13); --hair-2: rgba(var(--c-ink), .2);
-  --sheen: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(15, 30, 50, .04); --lift: 0 10px 30px rgba(15, 40, 70, .1);
-  --row: linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .42)); --row-sheen: inset 0 1px 0 rgba(255, 255, 255, .9);
-  --blob1: rgba(120, 190, 235, .5); --blob2: rgba(180, 165, 240, .38); --blob3: rgba(130, 215, 205, .36);
+:root[data-theme="light"] {               /* white + blue: solid white panels on a soft blue page */
+  --surface: #ffffff; --surface-2: #f3f7fe; --solid: #ffffff; --pane: rgba(255, 255, 255, .97); --field: #ffffff;
+  --hair: rgba(var(--c-ink), .11); --hair-2: rgba(var(--c-ink), .18);
+  --sheen: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(22, 52, 104, .03); --lift: 0 6px 22px rgba(29, 95, 224, .07);
+  --row: linear-gradient(180deg, #ffffff, #f7faff); --row-sheen: inset 0 1px 0 #ffffff;
+  --blob1: rgba(59, 130, 246, .2); --blob2: rgba(96, 165, 250, .14); --blob3: rgba(147, 197, 253, .2);
 }
+:root[data-theme="light"] .btn.on { color: var(--cyan); border-color: rgba(var(--c-accent), .4); background: linear-gradient(180deg, rgba(var(--c-accent), .13), rgba(var(--c-accent), .05)); }
+:root[data-theme="light"] .btn.primary { color: #ffffff; }
+:root[data-theme="light"] .card, :root[data-theme="light"] .side > nav, :root[data-theme="light"] .foot { background: var(--surface); }
+:root[data-theme="light"] .navi.active { color: var(--cyan); background: linear-gradient(90deg, rgba(var(--c-accent), .14), rgba(var(--c-accent), .03)); }
 body { background: radial-gradient(900px 620px at 12% -6%, var(--blob1), transparent 68%), radial-gradient(900px 640px at 96% 16%, var(--blob2), transparent 66%),
   radial-gradient(1000px 620px at 55% 112%, var(--blob3), transparent 68%), radial-gradient(1100px 650px at 50% 30%, var(--bg-glow) 0%, var(--bg) 70%) fixed; background-attachment: fixed; }   /* (fixed: no seams where a small window scrolls) */
 /* panels */
@@ -1210,7 +1224,7 @@ body.focus .hero { background: none; box-shadow: none; }
 @media (max-height: 900px) and (min-width: 1101px) { .card { border-radius: 14px; } }
 /* Windows › Personalisation › Transparency effects off: solid panels, no blur */
 @media (prefers-reduced-transparency: reduce) {
-  :root { --surface: #0c141d; --pane: #0b131c; --surface-2: #101a25; --field: #060b11; } :root[data-theme="light"] { --surface: #ffffff; --pane: #ffffff; --surface-2: #f4f7fa; --field: #ffffff; }
+  :root { --surface: #0c141d; --pane: #0b131c; --surface-2: #101a25; --field: #060b11; } :root[data-theme="light"] { --surface: #ffffff; --pane: #ffffff; --surface-2: #f3f7fe; --field: #ffffff; }
   .modal, .modal .card, .detail, .plancard, .micask, .setup .card, .mgtip, .subs, .offline, .settabs { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
 </style>
@@ -1946,7 +1960,8 @@ body.focus .hero { background: none; box-shadow: none; }
           <h4 class="sec">UPDATES</h4>
           <div class="setrow"><div class="lbl"><b id="upNow">Version</b><small id="upInfo">Looks on GitHub, where this app comes from. Nothing about you goes with it.</small></div>
             <button class="btn on" id="upCheck"><i data-ic="refresh"></i>Look now</button></div>
-          <div class="setrow"><div class="lbl"><b>Look by itself</b><small>Once a day while the app runs; it tells you, it never installs by itself.</small></div><button class="btn switch" id="upAuto" role="switch" aria-label="Look for new versions by itself">Off</button></div>
+          <div class="setrow"><div class="lbl"><b>When a new version comes</b><small id="upModeInfo">Looks once a day while the app runs and shows a card in the corner: Update now installs it and the app opens again.</small></div>
+            <div class="seg" id="upMode" role="radiogroup" aria-label="When a new version comes"><button data-upm="ask" role="radio">Ask me</button><button data-upm="auto" role="radio">Install by itself</button><button data-upm="off" role="radio">Don't look</button></div></div>
           <div class="bkmsg" id="upMsg" role="status"></div>
           <div class="hcbox" id="upNew" hidden></div>
           <div class="hcbox" id="upBack" hidden></div>
@@ -2005,6 +2020,7 @@ body.focus .hero { background: none; box-shadow: none; }
 
 <aside class="plancard" id="planCard" aria-live="polite" hidden></aside>
 <aside class="plancard lacard" id="laCard" aria-live="polite" role="dialog" aria-label="Free AI on this PC" hidden></aside>
+<aside class="plancard upcard" id="upCard" aria-live="polite" role="dialog" aria-label="A new version" hidden></aside>
 <div class="fdock" id="fdock" role="toolbar" aria-label="Voice controls">
   <button id="fdHf" title="Hands-free" aria-label="Hands-free on or off" aria-pressed="false"><i data-ic="zap"></i></button>
   <button id="fdMic" class="fdmic" title="Talk (Ctrl+Space)" aria-label="Talk"><i data-ic="mic"></i></button>
@@ -2727,8 +2743,9 @@ function handleOne(ev) {
         if (!greeted && last && last.greeting && !last.quiet) speak(last.text); }
       greeted = true;
       confirmQueue = ev.pending || []; showConfirm();
-      laCheck();
+      laCheck(); setTimeout(upCardCheck, 3000);
       break;
+    case "update_ready": upCardShow(ev); break;
     case "local_offer": laAsk(ev); break;
     case "local_setup":
       laProgress(ev);
@@ -5913,7 +5930,11 @@ let ptSeq = 0;
 async function ptPost(action, body = {}) { const n = ++ptSeq, j = await bkPost(action, body, "parts"); if (j.error) bkTell(j.error, false, "upMsg"); else if (n === ptSeq) { ptD = j; ptDraw(); } return j; }      // (an older answer never draws over a newer click)
 function upDraw() {
   const d = upD, mb = n => `${Math.round(n / 1048576)} MB`;
-  $("upNow").textContent = `Version ${d.version}`; pvSw($("upAuto"), d.auto); $("upCheck").disabled = !!d.busy;
+  $("upNow").textContent = `Version ${d.version}`; $("upCheck").disabled = !!d.busy;
+  document.querySelectorAll("[data-upm]").forEach(b => { b.classList.toggle("on", b.dataset.upm === d.mode); b.setAttribute("aria-checked", b.dataset.upm === d.mode); });
+  $("upModeInfo").textContent = { ask: "Looks once a day while the app runs and shows a card in the corner: Update now installs it and the app opens again.",
+    auto: "Looks once a day, downloads a new version, checks it, and installs it when you haven't used the app for 5 minutes. The app opens again.",
+    off: "Doesn't look by itself. Press Look now when you want." }[d.mode] || "";
   $("upInfo").textContent = d.busy ? `${d.busy}${d.done ? ` · ${Math.round(d.done * 100)}%` : ""}…` : d.error ? d.error : d.latest ? `Version ${d.latest.version} is ready.` : d.checked ? `The newest, when looked at ${dvSeen(d.checked)}.` : "Looks on GitHub, where this app comes from. Nothing about you goes with it.";
   $("upNew").hidden = !d.latest;
   if (d.latest) {
@@ -5946,7 +5967,50 @@ function applyParts(list) {
   if ((list || []).includes("email") && on('[data-pl="email"].on')) on('[data-pl="agenda"]').click();
 }
 $("upCheck").onclick = async () => { bkTell("", false, "upMsg"); $("upInfo").textContent = "Looking on GitHub…"; const j = await upPost("check"); if (!j.error) bkTell(j.latest ? `Version ${j.latest.version} is ready.` : "This is the newest version.", true, "upMsg"); };
-$("upAuto").onclick = () => upPost("auto", { on: !$("upAuto").classList.contains("on") });
+document.querySelectorAll("[data-upm]").forEach(b => b.onclick = () => upPost("mode", { mode: b.dataset.upm }));
+
+// ---------- a new version: the card in the bottom-left corner (Update now / Later) ----------
+let upCardV = "", upCardT = 0;
+async function upCardCheck() {
+  try { const j = await bkPost("card", {}, "updates"); if (j.card) upCardShow(j.card); else if (j.busy && /^(Downloading|Installing)/.test(j.busy) && upCardV) upCardRun(); } catch { }
+}
+function upCardShow(c) {
+  if (!c || !c.version) return;
+  const box = $("upCard"); upCardV = c.version;
+  box.innerHTML = `<h4>${icon("download")}<span>A new version is ready: ${esc(c.version)}</span><button id="upcX" title="Later" aria-label="Later">${icon("x")}</button></h4>
+    <p>${esc(c.date || "")}${c.size ? ` · ${Math.round(c.size / 1048576)} MB` : ""} · from this app's GitHub page, checked before it installs. Your settings, memories and keys stay.</p>
+    ${upWhatsNew(c.notes) ? `<div class="upnew">${md(upWhatsNew(c.notes))}</div>` : ""}
+    <div class="labtns"><button class="btn" id="upcLater">Later</button><button class="btn on" id="upcNow">${icon("download")}Update now</button></div>`;
+  box.hidden = false;
+  const later = () => { bkPost("later", { version: c.version }, "updates"); box.hidden = true; };
+  $("upcX").onclick = later; $("upcLater").onclick = later;
+  $("upcNow").onclick = async () => {
+    $("upcNow").disabled = true;
+    const j = await bkPost("now", { version: c.version }, "updates");
+    if (j.error) upCardSay(j.error, true); else upCardRun();
+  };
+}
+function upWhatsNew(notes) {           // the release notes' "What's new" part (not the download table)
+  const part = String(notes || "").split(/\r?\n(?=## )/).find(x => /^## What's new/i.test(x));
+  return part ? part.replace(/^## [^\n]*\n/, "").trim().slice(0, 1500) : "";
+}
+function upCardSay(text, bad, bar) {
+  const box = $("upCard");
+  box.innerHTML = `<h4>${icon(bad ? "info" : "download")}<span>${bad ? "The update didn't go in" : `Updating to ${esc(upCardV)}`}</span>${bad ? `<button id="upcX" title="Close" aria-label="Close">${icon("x")}</button>` : ""}</h4>
+    <p class="${bad ? "err" : ""}">${esc(text)}</p>${bar != null ? `<div class="labar"><i style="width:${Math.round(bar * 100)}%"></i></div>` : ""}`;
+  box.hidden = false;
+  if ($("upcX")) $("upcX").onclick = () => box.hidden = true;
+}
+function upCardRun() {                 // progress until the app closes for the new version (it opens again by itself)
+  clearTimeout(upCardT);
+  upCardT = setTimeout(async () => {
+    const j = await bkPost("load", {}, "updates");
+    if (j.error) return upCardSay(j.error, true);
+    if (j.busy) { upCardSay(j.step === "install" ? "Installing… the app closes and opens again by itself." : `Downloading and checking… ${Math.round((j.done || 0) * 100)}%`, false, j.step === "install" ? 1 : j.done || 0); return upCardRun(); }
+    if (j.step === "restarting") return upCardSay("Installing… the app closes and opens again by itself.", false, 1);
+    upCardSay("Something stopped it. Settings › Updates shows more.", true);
+  }, 1000);
+}
 function setLoad() { if (!document.querySelector('.view.active[data-view="settings"]')) return; if (setCur === "updates") { upPost("load").then(j => { if (j.busy) upWatch(); }); ptPost("load"); } if (setCur === "backup") bkLoad(); if (setCur === "health") hcLoad(); if (setCur === "devices") dvPost("load"); if (setCur === "dev") cnPost("load"); }
 
 // ---------- settings tabs ----------

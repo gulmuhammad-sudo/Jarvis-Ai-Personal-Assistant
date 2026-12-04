@@ -1,5 +1,13 @@
 # Security review
 
+## 2026-12-04 — v1.40.1 (updates from inside the app)
+
+| Risk | How it's met | Where / tests |
+|---|---|---|
+| Looking by default | one request a day to this app's GitHub releases list (nothing about you; Local only stops it; Don't look turns it off) | `updates.tick`, `mode`; test_looks_by_itself_unless_turned_off |
+| Installing without Setup's questions | only a Setup that matches GitHub's checksum, the release's SHA256.txt and its own version; a restore point first; never while a Live call or recording runs (checked again just before) | `update_now`, `install`, `Handler._may_restart`; test_update_card |
+| Install by itself at a bad moment | only with that choice, after 5 quiet minutes, no call, recording, meeting or open question | `Hub._update_when_quiet`; test_install_by_itself_waits_for_a_quiet_moment |
+
 ## 2026-12-04 — v1.31.14 (free AI on this PC, set up for you)
 
 | Risk | How it's met | Where / tests |

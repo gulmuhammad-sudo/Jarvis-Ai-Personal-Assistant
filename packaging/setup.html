@@ -103,15 +103,15 @@ button.b.main { background: linear-gradient(180deg, #44BCEF, #2A9FD6); box-shado
 .steps li.on { background: linear-gradient(90deg, rgba(92, 207, 255, .16), rgba(92, 207, 255, .04)); box-shadow: var(--sheen); }
 /* the theme chosen on the Look page, shown on Setup itself (data-look, not data-theme: that is on the cards) */
 :root { color-scheme: dark; }
-:root[data-look="light"] { color-scheme: light; --bg: #EEF2F6; --panel: #FFFFFF; --text: #12202E; --dim: #4A5F73; --cyan: #0369A1; --cyan2: #0284C7; --green: #15803D; --red: #C81E1E;
+:root[data-look="light"] { color-scheme: light; --bg: #EEF4FD; --panel: #FFFFFF; --text: #0B1A33; --dim: #43536B; --cyan: #1D5FE0; --cyan2: #2563EB; --green: #15803D; --red: #C81E1E;
   --card: rgba(255, 255, 255, .62); --line: rgba(20, 55, 90, .18); --sheen: inset 0 1px 0 rgba(255, 255, 255, .9); }
-:root[data-look="light"], :root[data-look="light"] body { background: radial-gradient(700px 460px at 8% -8%, rgba(92, 190, 240, .42), transparent 68%), radial-gradient(640px 460px at 100% 10%, rgba(170, 150, 240, .34), transparent 66%),
+:root[data-look="light"], :root[data-look="light"] body { background: radial-gradient(700px 460px at 8% -8%, rgba(59, 130, 246, .22), transparent 68%), radial-gradient(640px 460px at 100% 10%, rgba(96, 165, 250, .16), transparent 66%),
   radial-gradient(760px 420px at 60% 115%, rgba(120, 215, 205, .34), transparent 68%), var(--bg); }
 :root[data-look="light"] aside { background: linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .42)); } :root[data-look="light"] aside .foot { color: #5A6F82; }
 :root[data-look="light"] :is(.card, .check, button.b) { background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .55)), var(--card); box-shadow: var(--sheen), 0 1px 3px rgba(20, 50, 80, .08); }
-:root[data-look="light"] .card.on { background: linear-gradient(180deg, rgba(2, 132, 199, .16), rgba(2, 132, 199, .06)); box-shadow: var(--sheen), 0 0 18px rgba(2, 132, 199, .16); }
-:root[data-look="light"] :is(.card, .check, button.b):hover { border-color: rgba(2, 132, 199, .5); }
-:root[data-look="light"] :is(input[type=text], input[type=password], select) { background-color: rgba(255, 255, 255, .85); box-shadow: inset 0 1px 3px rgba(20, 50, 80, .1); } :root[data-look="light"] :is(input, select):focus { box-shadow: 0 0 0 3px rgba(2, 132, 199, .16); } :root[data-look="light"] select option { background: #FFFFFF; }
+:root[data-look="light"] .card.on { background: linear-gradient(180deg, rgba(29, 95, 224, .14), rgba(29, 95, 224, .05)); box-shadow: var(--sheen), 0 0 18px rgba(29, 95, 224, .14); }
+:root[data-look="light"] :is(.card, .check, button.b):hover { border-color: rgba(29, 95, 224, .5); }
+:root[data-look="light"] :is(input[type=text], input[type=password], select) { background-color: rgba(255, 255, 255, .85); box-shadow: inset 0 1px 3px rgba(20, 50, 80, .1); } :root[data-look="light"] :is(input, select):focus { box-shadow: 0 0 0 3px rgba(29, 95, 224, .16); } :root[data-look="light"] select option { background: #FFFFFF; }
 :root[data-look="light"] button.b.main { background: linear-gradient(180deg, #0EA5E9, #0274B3); color: #FFFFFF; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 6px 20px rgba(2, 132, 199, .25); }
 :root[data-look="light"] .steps li.on { background: linear-gradient(90deg, rgba(2, 132, 199, .18), rgba(2, 132, 199, .05)); } :root[data-look="light"] .steps li.done i { color: #FFFFFF; }
 :root[data-look="light"] .note { background: rgba(2, 132, 199, .08); border-color: rgba(2, 132, 199, .3); } :root[data-look="light"] .note.warn { background: rgba(217, 119, 6, .1); border-color: rgba(217, 119, 6, .4); }
@@ -302,6 +302,10 @@ async function load() {
       (P.model ? `Best fit: <b>${esc(P.model)}</b> (${P.size_gb} GB), it talks and uses the assistant's tools; ${esc(P.why)}.${P.ollama_installed ? " Ollama is already installed." : ""}`
                : `<span style="color:var(--amber)">${esc(P.why)}</span>`);
     if (!P.model) $("localAi").checked = false;
+    else if (info.existing) {          // an update of an installed app: only if you tick it (a new install has it ticked)
+      $("localAi").checked = false;
+      $("pcInfo").innerHTML += "<br>You're updating an installed app, so this is off: tick it to set up free AI on this PC too.";
+    }
     if (P.ready) { $("localAi").checked = false; $("pcInfo").innerHTML = `Local AI is ready on this PC: <b>${esc(P.ready)}</b>.`; }
   }
   $("startWin").checked = s.start_with_windows; $("liveOpen").checked = s.live_on_open; $("handsFree").checked = s.hands_free; $("wake").checked = s.wake_word;

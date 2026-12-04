@@ -1,4 +1,6 @@
-"""New versions from GitHub Releases: looked for only when you press the button, or once a day if you turned that on.
+"""New versions from GitHub Releases: looked for once a day while the app runs (Settings › Updates: Ask me, the default; Install
+by itself; or Don't look), and when you press Look now. A new one shows a card in the corner: Update now downloads it, checks it,
+and installs it without Setup's questions (your settings stay), then the app opens again.
 
 What goes out: one request to GitHub's list of releases (nothing about you). A Setup is downloaded only on your click, only from
 this app's own releases, and is used only when its SHA-256 equals both the one GitHub keeps for the file and the one in the
@@ -29,7 +31,9 @@ MAX_SETUP = 600 * 2**20
 OLDEST_BACK = (1, 31, 5)                                 # the first version that puts a restore point back at its start
 HOSTS = {"api.github.com", "github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"}
 _LOCK = threading.Lock()
-_STATE: dict[str, Any] = {"busy": "", "done": 0.0, "error": ""}
+_STATE: dict[str, Any] = {"busy": "", "done": 0.0, "error": "", "step": ""}
+MODES = ("ask", "auto", "off")
+_LISTEN: list = []                                       # the app: told when a new version is found (the corner card)
 
 
 class UpdateError(ValueError):
@@ -218,7 +222,7 @@ def start_download(version: Any) -> None:
         if _STATE["busy"]:
             raise UpdateError("It is busy already.")
         _known(str(version))
-        _STATE.update(busy=f"Downloading {version}", done=0.0, error="")
+        _STATE.update(busy=f"Downloading {version}", done=0.0, error="", step="download")
 
     def go() -> None:
         try:
@@ -228,7 +232,7 @@ def start_download(version: Any) -> None:
         except OSError as e:
             _STATE["error"] = f"Windows said: {e.strerror or e}"
         finally:
-            _STATE["busy"] = ""
+            _STATE.update(busy="", step="")
     threading.Thread(target=go, name="update", daemon=True).start()
 
 
@@ -260,23 +264,109 @@ def install(version: Any, run=None) -> str:
     return f"Setup {v} is opening." + (" Your data from when you used it comes back at its first start." if going_back and point else " Your data stays as it is now." if going_back else "")
 
 
-def _run(p: Path) -> None:
+def _run(p: Path, quiet: bool = False) -> None:
+    """That version's Setup: with its questions, or (Update now) without them, opening the app again when it's done."""
     import subprocess
-    subprocess.Popen([str(p)], close_fds=True, env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"})
+    subprocess.Popen([str(p), *(["--silent", "--open"] if quiet else [])], close_fds=True,
+                     env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"})
+
+
+def update_now(version: Any, run=None, ready=lambda: None) -> None:
+    """Your Update now (or Install by itself): download if needed, check, a restore point, then Setup without its questions."""
+    from . import __version__
+    from .config import FROZEN
+    v = str(version)
+    if not FROZEN:
+        raise UpdateError("This copy runs from the source code: update it with git.")
+    r = _known(v)
+    if num(r["version"]) <= num(__version__):
+        raise UpdateError("That isn't newer than this one.")
+    with _LOCK:
+        if _STATE["busy"]:
+            raise UpdateError("It is busy already.")
+        _STATE.update(busy=f"Downloading {v}", done=0.0, error="", step="download")
+
+    def go() -> None:
+        try:
+            if verified(v) is None:
+                download(v)
+            ready()                                     # (the app checks once more that nothing is being recorded)
+            _STATE.update(busy=f"Installing {v}", step="install", done=1.0)
+            install(v, run=run or (lambda p: _run(p, True)))
+            _STATE["step"] = "restarting"
+        except UpdateError as e:
+            _STATE.update(error=str(e), step="")
+        except ValueError as e:                         # (a Live call or a recording started meanwhile)
+            _STATE.update(error=str(e), step="")
+        except OSError as e:
+            _STATE.update(error=f"Windows said: {e.strerror or e}", step="")
+        finally:
+            _STATE["busy"] = ""
+    threading.Thread(target=go, name="update-now", daemon=True).start()
 
 
 # ---------------- by itself, and for the page ----------------
 _NEXT = {"at": 0.0}
 
 
+def mode() -> str:
+    """ask (the default: look once a day and show the card), auto (also install by itself when the app is quiet), off."""
+    m = _settings().get("mode")
+    return m if m in MODES else "ask"
+
+
 def auto() -> bool:
-    return _settings().get("auto") is True
+    return mode() != "off"
+
+
+def set_mode(m: str) -> None:
+    from . import audit
+    if m not in MODES:
+        raise UpdateError("Ask me, Install by itself, or Don't look.")
+    _set(mode=m)
+    audit.record("updates_auto", mode=m)
 
 
 def set_auto(on: bool) -> None:
-    from . import audit
-    _set(auto=on is True)
-    audit.record("updates_auto", on=on is True)
+    set_mode("ask" if on is True else "off")
+
+
+def listen(fn) -> None:
+    _LISTEN[:] = [fn]
+
+
+def later(version: str) -> None:
+    """The card's Later: not shown again for this version until tomorrow."""
+    _set(later={"version": str(version), "until": (datetime.now() + timedelta(hours=20)).isoformat(timespec="seconds")})
+
+
+def card() -> dict | None:
+    """The new version for the corner card, unless you said Later today (or the app can't install)."""
+    from .config import FROZEN
+    s, st = _settings(), status()
+    new = st["latest"]
+    if not new or not FROZEN or mode() == "off":
+        return None
+    lt = s.get("later") if isinstance(s.get("later"), dict) else {}
+    if lt.get("version") == new["version"] and str(lt.get("until") or "") > datetime.now().isoformat(timespec="seconds"):
+        return None
+    return {k: new[k] for k in ("version", "date", "size", "notes")}
+
+
+def install_due() -> str | None:
+    """Install by itself: the newest, once it's downloaded and checked (the app picks a quiet moment)."""
+    from . import __version__
+    from .config import FROZEN
+    s = _settings()
+    new = s.get("latest") if isinstance(s.get("latest"), dict) else None
+    if mode() != "auto" or not FROZEN or not new or _STATE["busy"] or _STATE["error"]:
+        return None
+    try:
+        if num(new["version"]) <= num(__version__):
+            return None
+        return new["version"] if verified(new["version"]) else None
+    except (UpdateError, OSError):
+        return None
 
 
 def tick(now: datetime, notify) -> int:
@@ -298,9 +388,18 @@ def tick(now: datetime, notify) -> int:
             print(f"[updates] {e}")
             return
         new = s["latest"]
+        if new and mode() == "auto" and not _STATE["busy"]:
+            try:
+                if verified(new["version"]) is None:
+                    start_download(new["version"])          # then the app installs it at a quiet moment
+            except (UpdateError, OSError) as e:
+                print(f"[updates] {e}")
         if new and _settings().get("told") != new["version"]:
             _set(told=new["version"])
             notify(f"Version {new['version']} is ready: Settings › Updates.", "info")
+        c = card()
+        for fn in _LISTEN if c else ():
+            fn(c)
     threading.Thread(target=go, name="updates", daemon=True).start()
     return 1
 
@@ -324,5 +423,5 @@ def status() -> dict:
                 ready.append(b["version"])
         except (UpdateError, OSError):
             pass
-    return {"version": __version__, "auto": auto(), "checked": str(s.get("checked") or ""), "latest": latest, "back": back, "ready": ready, "busy": _STATE["busy"], "done": round(_STATE["done"], 3),
+    return {"version": __version__, "auto": auto(), "mode": mode(), "step": _STATE.get("step", ""), "checked": str(s.get("checked") or ""), "latest": latest, "back": back, "ready": ready, "busy": _STATE["busy"], "done": round(_STATE["done"], 3),
             "error": _STATE["error"], "installed": FROZEN}

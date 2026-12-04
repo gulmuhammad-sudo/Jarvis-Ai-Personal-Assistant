@@ -2,6 +2,18 @@
 
 Each version is also a git tag (`git tag -n20 vX.Y.Z` shows its notes). Newest first.
 
+## 1.40.1 — 2026-12-04
+Updates from inside the app (the version line is now 1.40.x).
+- The app looks for a new version once a day (Settings › Updates › When a new version comes: Ask me, the default; Install by itself;
+  Don't look). A new one shows a card in the bottom-left corner: Update now downloads it, checks it (GitHub's checksum, the
+  release's own list, the version inside), makes a restore point, installs it with Setup's quiet mode and opens the app again.
+  Later asks again the next day. Install by itself waits until the app has been unused for 5 minutes, with no call or recording.
+- Setup's quiet mode can open the app again when it's done (`--silent --open`).
+- "Free AI on this PC" is ticked for a new install only; updating an installed app leaves it off unless you tick it.
+- Release notes now say only what's new in that version.
+- The light theme is now white and blue: solid white panels, a soft blue page, one blue (#1d5fe0) for what's chosen and for
+  headings (was see-through panels over blue, violet and green light). Setup and the phone page match it.
+
 ## 1.31.14 — 2026-12-04
 Updated model and updated agent: free AI on every PC, set up for you.
 - Setup's AI step is now "Your AI": **Free AI on this PC** comes first and is ticked; cloud keys (Gemini, Groq, OpenRouter) are
