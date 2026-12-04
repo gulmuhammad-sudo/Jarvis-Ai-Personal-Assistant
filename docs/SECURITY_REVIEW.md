@@ -1,5 +1,15 @@
 # Security review
 
+## 2026-12-04 — v1.31.14 (free AI on this PC, set up for you)
+
+| Risk | How it's met | Where / tests |
+|---|---|---|
+| Running a program from the internet | only Ollama's own installer from `api.github.com/repos/ollama/ollama` (GitHub's addresses only, HTTPS, certificate checked); its SHA-256 must match both GitHub's digest and Ollama's `sha256sum.txt`; it must start with `MZ`; Windows' own Authenticode check must say Valid and signed by Ollama; anything else is deleted unrun | `localsetup.download_installer`, `_signer`; test_localsetup (6 kinds of wrong installer) |
+| The file path reaching PowerShell as code | the path goes in an environment variable, read with `-LiteralPath` | test_the_signature_is_windows_own_check |
+| Doing it without asking | nothing downloads before a yes (Setup's tick, the question's Yes, or the page's button and then Yes); Setup's yes runs once; Local only stops it | `Hub.local_start_check`, `localsetup.begin`; test_the_hub_runs_setups_yes_once |
+| Administrator rights | the installer runs for this Windows account only (`/VERYSILENT`, no `runas`) | test_the_installer_runs_without_windows_for_this_account |
+| What the PC check sends | nothing: it reads the registry and psutil on the PC | test_the_pc_check_reads_only_this_pc |
+
 ## 2026-11-26 — Final audit (v1.31.11)
 
 Every requirement of the master plan's security part, how the app meets it, and where. Checked by reading the code, by the tests named,

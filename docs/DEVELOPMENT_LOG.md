@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what was done, how it was tested, what is open, the next task.
 
+## 2026-12-04 — Session 2, part 31: updated model and updated agent (v1.31.14)
+
+**Asked by the owner** — cloud keys shouldn't come first. When someone installs the app, offer to install Ollama and install it
+by itself; look at that PC's specifications (not only the owner's: every PC that installs it) and install a model that fits and can
+both talk and do work. Then build, push and release; the commit says "updated model and updated agent".
+
+**Done** — `jarvis/localsetup.py`: the PC check (registry for graphics cards and their memory, psutil, free space), the model
+(Qwen 2.5 1.5B / 3B / 7B / 14B, all able to use tools), Ollama's installer from its GitHub releases checked by GitHub's digest,
+Ollama's own checksum list and Windows' signature check, run with `/VERYSILENT` for this account only, then the model and the
+settings. Setup's AI step became "Your AI" with local AI ticked and keys optional; the app runs Setup's yes once at start, otherwise
+asks once ("Not now" = a week). AI Models: Install and set up for me / Pick for this PC. A slip in the page's script was caught in
+the test copy, so a test now parses every page script with Node. Tests 1581 passed, 4 skipped; exe 80 / 80 and 229 / 229; new user 15 / 15.
+
 ## 2026-11-26 — Session 2, part 30: bugs and bugs fixed (v1.31.13)
 
 **Asked by the owner** — clean the code, fix the bugs, build, push everything and release; the commit says "bugs and bugs fixed".

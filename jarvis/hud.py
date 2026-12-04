@@ -26,7 +26,7 @@ from urllib.parse import parse_qs, quote
 
 from . import __version__
 from . import live as live_mod
-from . import access, agents, alerts, approvals, audit, automations, backup, clock, connections, denoise, devapi, docindex, doctor, fit, parts, updates, gpu, guard, images, languages, learn, life, local_ai, lock, mail, local_stt, local_tts, media, meet, memory, netlog, news, notes, peers, people, planner, plans, privacy, qr, remote, schedule, screenrec, netcheck, skills, software, stt, storage, sync, timeline, tools, travel, tts, urdu, vault, wake, winmgr
+from . import access, agents, alerts, approvals, audit, automations, backup, clock, connections, denoise, devapi, docindex, doctor, fit, parts, updates, gpu, guard, images, languages, learn, life, local_ai, localsetup, lock, mail, local_stt, local_tts, media, meet, memory, netlog, news, notes, peers, people, planner, plans, privacy, qr, remote, schedule, screenrec, netcheck, skills, software, stt, storage, sync, timeline, tools, travel, tts, urdu, vault, wake, winmgr
 from .brain import make_brain
 from .config import NOTES_DIR
 from .providers import provider_status
@@ -808,7 +808,32 @@ class Hub:
     def local_info(self) -> dict:
         from .providers import prefer_local
         return {**local_ai.status(), "prefer_local": prefer_local(), "download_page": local_ai.DOWNLOAD_PAGE,
-                "pulling": getattr(self, "_pulling", None)}
+                "pulling": getattr(self, "_pulling", None), "setup": localsetup.state(), "offer": getattr(self, "local_offer", None)}
+
+    def local_setup(self) -> None:
+        """Your yes: look at this PC, install Ollama (checked), download the model that fits. Progress as events."""
+        self.local_offer = None
+        audit.record("local_setup_started")
+        localsetup.begin(on_change=lambda s: self.emit("local_setup", **s), on_done=self._local_setup_done)
+
+    def _local_setup_done(self, s: dict) -> None:
+        self.emit("local_setup", **s)
+        if s.get("done"):
+            self.rebuild_brain()
+            self.notify(f"Local AI ready: {s.get('model')}. It works offline; nothing leaves this PC.", "info")
+
+    def local_start_check(self) -> None:
+        """At start: Setup's yes runs it now; with no AI on this PC yet, ask once (Not now asks again in a week)."""
+        try:
+            if schedule.get_setting("local_ai_auto") is True:
+                schedule.set_setting("local_ai_auto", False)       # once: if it fails, the question offers it again
+                if not netlog.local_only() and localsetup.should_offer():
+                    return self.local_setup()
+            if localsetup.should_offer():
+                self.local_offer = localsetup.plan()
+                self.emit("local_offer", **self.local_offer)
+        except Exception as e:
+            print(f"[local-setup] {type(e).__name__}: {e}")
 
     def local_pull(self, model: str) -> None:
         """Download a model in the background (you pressed Download, after seeing its size)."""
@@ -2655,6 +2680,16 @@ class Handler(BaseHTTPRequestHandler):
                 threading.Thread(target=HUB.local_pull, args=(data["model"],), daemon=True).start()
             elif action == "get_ollama":                    # the free download page, in your normal browser
                 os.startfile(local_ai.DOWNLOAD_PAGE)
+            elif action == "plan":                          # what this PC has and the model that fits (nothing goes out)
+                return self._json({"plan": localsetup.plan()})
+            elif action == "setup":                         # your yes: install Ollama and the model that fits
+                try:
+                    HUB.local_setup()
+                except localsetup.SetupError as e:
+                    return self._json({**HUB.local_info(), "error": str(e)})
+            elif action in ("later", "never"):
+                localsetup.answer(action)
+                HUB.local_offer = None
             return self._json(HUB.local_info())
         if self.path == "/api/history/clear":              # Settings > Privacy: forget the saved conversation
             HUB.clear_history()
@@ -3234,6 +3269,9 @@ def main(open_window: bool = True, watchdog: bool = True, ready: threading.Event
     gpu.monitor()                                   # GPU usage, sampled every 2 s
     threading.Thread(target=HUB.weather_loop, daemon=True).start()
     threading.Thread(target=HUB.mic_watch, daemon=True).start()
+    t = threading.Timer(8, HUB.local_start_check)      # free AI on this PC: Setup's yes, or one question
+    t.daemon = True
+    t.start()
     auto_call = HUB.standby_wanted() and HUB.live_on_open() and live_mod.available()
     if HUB.standby_wanted():
         if auto_call:

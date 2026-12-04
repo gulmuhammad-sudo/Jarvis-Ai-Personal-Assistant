@@ -22,7 +22,7 @@ audio, installer, uninstaller, packaged-exe smoke test). They are being moved in
 | # | Decision | Status | Source files | Depends on | Tests | Remaining / next action |
 |---|---|---|---|---|---|---|
 | 1 | Windows desktop app as an EXE | IMPLEMENTED AND VERIFIED | `packaging/build.py`, `packaging/setup_app.py`, `packaging/setup.html`, `jarvis/install.py`, `jarvis/desktop.py` | — | Session checks 18 Nov: packaged exe started headless, all providers/mic/TTS OK; installer backend 9/9; uninstaller 1/1; v1.7.1 installed on the dev PC | Not code-signed (signing certificates cost money: SmartScreen warning stays). Move installer tests into `tests/` |
-| 2 | Hybrid local + cloud AI | IMPLEMENTED BUT NEEDS TESTING | `jarvis/local_ai.py`, `jarvis/providers.py` (`OllamaBrain`, `chain`) | Ollama installed by the user | tests/test_local_ai.py 7/7 against a fake Ollama server | 1.9.0: local (Ollama) + cloud in one chain. Not yet run against a real Ollama install on this PC |
+| 2 | Hybrid local + cloud AI | IMPLEMENTED BUT NEEDS TESTING | `jarvis/local_ai.py`, `jarvis/providers.py` (`OllamaBrain`, `chain`) | Ollama (installed by the app after your yes, 1.31.14) | tests/test_local_ai.py, tests/test_localsetup.py against fakes | 1.9.0: local (Ollama) + cloud in one chain. 1.31.14: the app installs Ollama (checked, signed) and the model that fits each PC. Not yet run against a real Ollama install |
 | 3 | Zero-budget development | PARTIALLY IMPLEMENTED | `jarvis/providers.py`, `jarvis/tts.py`, `jarvis/stt.py` | 5, 12 | none | Everything used is free, but the assistant needs free-tier cloud keys to think or transcribe. Local AI removes that need |
 | 4 | Live voice and normal chat | IMPLEMENTED BUT NEEDS TESTING | `jarvis/live.py`, `jarvis/hud.py`, `jarvis/providers.py`, `jarvis/hud.html` | — | Session check: live call with simulated audio 11/11 (dev build). Not yet run inside the packaged exe | Live call inside the installed exe; repeatable live test in `tests/` (needs a Gemini key: marked optional) |
 | 5 | Local AI as the default | IMPLEMENTED BUT NEEDS TESTING | `jarvis/providers.py` (`prefer_local`, default on), AI Models page | Ollama | test_local_ai: local goes first / last | Default is local-first whenever Ollama has a tool-capable model. Needs a real-model run |
@@ -130,7 +130,7 @@ audio, installer, uninstaller, packaged-exe smoke test). They are being moved in
 | 87 | Presentation design studio | PARTIALLY IMPLEMENTED | `jarvis/documents.py` (`_make_pptx`) | 32 | test_documents | 1.22.0: slides from text, 4 themes, speaker notes. Missing: pictures, charts, preview |
 | 88 | Audio and voice studio | NOT IMPLEMENTED | — | — | — | — |
 | 89 | Database and information studio | NOT IMPLEMENTED | — | storage layer | — | — |
-| 90 | AI model and local AI management | PARTIALLY IMPLEMENTED | AI Models page (Local AI card), `jarvis/local_ai.py`, `jarvis/providers.py` | 5 | test_local_ai | 1.9.0: detect/start Ollama, list models with capabilities, download recommended models with progress, choose model, prefer local. Missing: delete models, disk usage |
+| 90 | AI model and local AI management | PARTIALLY IMPLEMENTED | AI Models page (Local AI card), `jarvis/local_ai.py`, `jarvis/providers.py` | 5 | test_local_ai | 1.9.0: detect/start Ollama, list models with capabilities, download recommended models with progress, choose model, prefer local. 1.31.14: PC check, the model that fits, Ollama installed for you. Missing: delete models, disk usage |
 
 ## F. Integrations, accessibility and future intelligence (91–110)
 

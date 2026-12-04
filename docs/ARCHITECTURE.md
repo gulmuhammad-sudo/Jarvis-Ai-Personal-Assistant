@@ -43,6 +43,7 @@ One Python process (`Personal Assistant.exe`, or `pythonw -m jarvis` from source
      ├── qr.py                     QR picture
      ├── updates.py                new versions from GitHub Releases, checked twice; going back
      ├── parts.py                  parts on/off, downloaded parts, versions
+     ├── localsetup.py             free AI on this PC: the PC check, the model that fits, Ollama installed (checked, signed)
      ├── backup.py                 encrypted backups, restore points, putting back before anything is opened
      ├── doctor.py                 looks at every part, repairs, crash sign, report
      ├── vault.py                  passwords, cards, papers, notes, files: encrypted, no way in for the AI

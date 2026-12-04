@@ -50,9 +50,10 @@ and its keys in `.env` next to the code).
 ## Privacy and safety
 
 - **Stop everything:** the red square button at the top, Esc twice, or "Stop everything" in the tray menu.
-- **Local AI (optional, free):** install [Ollama](https://ollama.com/download/windows), then on the AI Models page
-  download a model (e.g. qwen2.5:3b, 1.9 GB). The assistant then thinks on this PC — offline, private, no limits —
-  with the cloud AIs as backup ("Prefer local AI" decides which goes first).
+- **Free AI on this PC (the default):** leave it ticked in Setup, or press **Install and set up for me** on the AI Models page
+  (the app also asks once if there's no AI on the PC yet). It looks at your PC, installs [Ollama](https://ollama.com) (free,
+  about 2 GB, checked before it runs) and downloads the model that fits: Qwen 2.5 in 1.5B, 3B, 7B or 14B. The assistant then
+  thinks on this PC — offline, private, no limits — with any cloud AIs as backup ("Prefer local AI" decides which goes first).
 - **Settings › Privacy:** keep or clear the saved conversation; see a record of everything it did on this PC.
 - **Settings › Updates:** Look now for a new version (or once a day), Download, Install. Parts you don't use can be turned off there.
 - **Settings › Backup:** one encrypted file of everything, by button or by itself; put back all or parts. Set a backup password to

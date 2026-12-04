@@ -2,6 +2,29 @@
 
 Each version is also a git tag (`git tag -n20 vX.Y.Z` shows its notes). Newest first.
 
+## 1.31.14 — 2026-12-04
+Updated model and updated agent: free AI on every PC, set up for you.
+- Setup's AI step is now "Your AI": **Free AI on this PC** comes first and is ticked; cloud keys (Gemini, Groq, OpenRouter) are
+  optional, folded away. Setup shows what this PC has and the model that fits it.
+- When the app first opens (after that yes), or after one question if there's no AI on the PC yet, it sets up local AI by itself:
+  1. looks at the PC: memory, graphics card and its own memory, processor cores, free space;
+  2. picks a model that talks and uses the assistant's tools, as big as that PC runs quickly: Qwen 2.5 in 1.5B, 3B, 7B or 14B
+     (a separate graphics card with 12 GB+ gets 14B; 6 GB+ of graphics memory or 16 GB of memory gets 7B; 8 GB gets 3B; less gets
+     1.5B; one size smaller with under 4 cores and no graphics card, or when space is short);
+  3. downloads Ollama's official Windows installer from its GitHub releases, checks it twice (the checksum GitHub lists and the one
+     in Ollama's own list) and asks Windows whether Ollama signed it; anything else is thrown away;
+  4. installs it without its windows, for your Windows account only (no administrator), downloads the model and makes it the AI
+     that answers first. Progress shows in a card; you can keep using the app.
+- The question: "Free AI on this PC?" with the PC's numbers, the model, and what downloads. Not now asks again in a week; Don't ask
+  again doesn't. Nothing downloads before your yes, and never while Local only is on.
+- AI Models page: "Get Ollama" is now **Install and set up for me**; with Ollama running and no model, **Pick for this PC**.
+- A new test parses every script on the app's three pages (a slip there stops the whole window).
+
+## 1.31.13 — 2026-11-26
+Bugs and bugs fixed: the code cleaned.
+- Fixed: when the news or the free picture service answered with an error, its connection stayed open.
+- Taken out: two functions nothing used, unused imports in the app and the tests.
+
 ## 1.31.12 — 2026-11-26
 A scan of every file for faults.
 - Fixed: after a headset was plugged in, hands-free could try to open the old microphone by its old number, which now was another
