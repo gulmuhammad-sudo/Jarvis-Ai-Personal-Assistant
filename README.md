@@ -1,5 +1,12 @@
 # Personal Assistant
 
+**A free, private Jarvis for Windows: it talks, listens and runs your PC in English or Urdu, and it can think entirely on your own
+computer, so nothing has to leave it.**
+
+![Personal Assistant: Command Center, chat in Roman Urdu and English, planner, memory graph, privacy, daily tools, light theme](docs/demo.gif)
+
+<sub>Demo with made-up sample data.</sub>
+
 A Jarvis-style AI assistant for Windows. It **talks, listens and does things on your PC** — in English, Urdu
 or almost any language. You choose its name, voice and look. Free to use: it runs on free AI services, or
 completely on your own PC.
@@ -84,15 +91,23 @@ To update, run the newer Setup: your settings, memories and keys stay. Problems?
 - Nothing comes in from other devices unless you turn it on and allow each one; new versions are looked for only with your consent.
 - Security review: [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md).
 
-## For developers
+## Quick start for developers
 
+Needs Windows 10 (1809+) or 11, 64-bit, [Python 3.15](https://www.python.org/downloads/) (64-bit) and Git. Every library in
+`requirements.txt` is pinned to the exact version the releases are built and tested with.
+
+```powershell
+git clone https://github.com/gulmuhammad-sudo/Jarvis-Ai-Personal-Assistant.git
+cd Jarvis-Ai-Personal-Assistant
+py -3.15 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt pyinstaller==6.22.3 pytest==9.2.0
+.venv\Scripts\pythonw -m jarvis          # run from source (its window opens)
+.venv\Scripts\python -m pytest tests     # the tests (temporary data, fake keys, nothing online)
+.venv\Scripts\python packaging\build.py  # makes Personal Assistant Setup.exe and the release files
 ```
-python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt pyinstaller pytest
-.venv\Scripts\pythonw -m jarvis          # run from source
-.venv\Scripts\python -m pytest tests     # tests (temporary data, fake keys)
-.venv\Scripts\python packaging\build.py  # makes Personal Assistant Setup.exe, and the release files
-```
+
+No key is needed to start: without one it says so, and you add free Gemini or Groq keys in its setup, or install
+[Ollama](https://ollama.com) for AI on your PC.
 
 | Folder | What's in it |
 |---|---|
