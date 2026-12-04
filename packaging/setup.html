@@ -54,6 +54,11 @@ select option { background: #0E1720; }
 .check b { display: block; font-weight: 600; }
 .check small { color: var(--dim); }
 .note { background: rgba(92, 207, 255, .07); border: 1px solid rgba(92, 207, 255, .25); border-radius: 10px; padding: 12px 14px; max-width: 560px; margin-bottom: 14px; }
+details.keys { margin-top: 16px; max-width: 560px; }
+details.keys summary { cursor: pointer; color: var(--dim); font-size: 13px; padding: 6px 0 12px; }
+details.keys summary:hover { color: var(--text); }
+.pc { font-size: 12.5px; color: var(--dim); margin: 10px 0 0; max-width: 560px; line-height: 1.55; }
+.pc b { color: var(--text); font-weight: 600; }
 .note.warn { background: rgba(255, 196, 92, .07); border-color: rgba(255, 196, 92, .3); }
 a.link { color: var(--cyan); cursor: pointer; text-decoration: none; }
 a.link:hover { text-decoration: underline; }
@@ -201,11 +206,16 @@ wear(lookNow, false);
     </section>
 
     <section class="page" data-step="ai">
-      <h1>Free AI keys</h1>
-      <p class="lead">The assistant thinks with free AI services. Each key takes a minute to get (sign in, then "Create key"). Gemini is needed for Live calls; Groq is the backup and turns your speech into text. Keys stay on this PC.</p>
+      <h1>Your AI</h1>
+      <p class="lead">Free AI that runs on this PC comes first: no keys, no account, works without internet, and nothing you say leaves your computer.</p>
+      <label class="check"><input type="checkbox" id="localAi" checked><div><b>Free AI on this PC (recommended)</b><small>When the app first opens it installs Ollama (free, about 2 GB, from its official page, checked before it runs) and downloads the model that fits this PC. You can keep using the app meanwhile.</small></div></label>
+      <div class="pc" id="pcInfo"></div>
+      <details class="keys" id="keysBox"><summary>Cloud AI keys (optional, add them now or later)</summary>
+      <p class="lead" style="margin-bottom:16px">Free cloud AIs are the backup and are needed for Live voice calls (Gemini). Each key takes a minute to get (sign in, then "Create key"). Keys stay on this PC.</p>
       <label class="f"><span>Gemini key · <a class="link" data-url="https://aistudio.google.com/apikey">get one</a></span><div class="key"><input type="password" id="kGemini" spellcheck="false" autocomplete="off"><span class="ok" id="okGemini"></span></div></label>
       <label class="f"><span>Groq key · <a class="link" data-url="https://console.groq.com/keys">get one</a></span><div class="key"><input type="password" id="kGroq" spellcheck="false" autocomplete="off"><span class="ok" id="okGroq"></span></div></label>
       <label class="f"><span>OpenRouter key (optional) · <a class="link" data-url="https://openrouter.ai/keys">get one</a></span><div class="key"><input type="password" id="kOpenrouter" spellcheck="false" autocomplete="off"><span class="ok" id="okOpenrouter"></span></div></label>
+      </details>
       <div class="err" id="keyErr"></div>
     </section>
 
@@ -245,7 +255,7 @@ wear(lookNow, false);
 <script>
 const $ = id => document.getElementById(id);
 const STEPS = [["welcome", "Welcome"], ["place", "Install folder"], ["you", "Your assistant"], ["voice", "Language & voice"],
-  ["look", "Look"], ["ai", "AI keys"], ["start", "Startup"], ["ready", "Install"], ["installing", "Installing"], ["done", "Finish"]];
+  ["look", "Look"], ["ai", "Your AI"], ["start", "Startup"], ["ready", "Install"], ["installing", "Installing"], ["done", "Finish"]];
 const SHOWN = ["welcome", "place", "you", "voice", "look", "ai", "start", "ready", "done"];
 let step = 0, info = null, busy = false;
 const S = {};
@@ -283,7 +293,16 @@ async function load() {
   if (s.theme !== lookNow) wear(s.theme, false);
   pick("engine", s.engine); pick("theme", s.theme); pick("face", s.face); pick("script", s.chat_script);
   for (const [k, id] of [["gemini", "Gemini"], ["groq", "Groq"], ["openrouter", "Openrouter"]]) {
-    if (info.keys[k]) { $("ok" + id).textContent = "✓ saved"; $("k" + id).placeholder = "Already saved. Paste a new one to replace it."; }
+    if (info.keys[k]) { $("ok" + id).textContent = "✓ saved"; $("k" + id).placeholder = "Already saved. Paste a new one to replace it."; $("keysBox").open = true; }
+  }
+  const P = info.local;
+  if (P && P.pc) {
+    const c = P.pc, gpu = c.own_gpu ? `${esc(c.gpu)} with ${c.vram_gb} GB` : "no separate graphics card";
+    $("pcInfo").innerHTML = `This PC: <b>${c.ram_gb} GB</b> memory · ${gpu} · ${c.cores} processor cores · ${c.free_gb} GB free.<br>` +
+      (P.model ? `Best fit: <b>${esc(P.model)}</b> (${P.size_gb} GB), it talks and uses the assistant's tools; ${esc(P.why)}.${P.ollama_installed ? " Ollama is already installed." : ""}`
+               : `<span style="color:var(--amber)">${esc(P.why)}</span>`);
+    if (!P.model) $("localAi").checked = false;
+    if (P.ready) { $("localAi").checked = false; $("pcInfo").innerHTML = `Local AI is ready on this PC: <b>${esc(P.ready)}</b>.`; }
   }
   $("startWin").checked = s.start_with_windows; $("liveOpen").checked = s.live_on_open; $("handsFree").checked = s.hands_free; $("wake").checked = s.wake_word;
   show();
@@ -294,7 +313,7 @@ function choices() {
     name: $("name").value.trim(), call: $("call").value.trim(), user_name: $("userName").value.trim(),
     language: $("language").value, engine: S.engine, live_voice: $("liveVoice").value, reading_voice: $("readingVoice").value,
     theme: S.theme, face: S.face, chat_script: S.chat_script,
-    keys: { gemini: $("kGemini").value.trim(), groq: $("kGroq").value.trim(), openrouter: $("kOpenrouter").value.trim() },
+    local_ai: $("localAi").checked, keys: { gemini: $("kGemini").value.trim(), groq: $("kGroq").value.trim(), openrouter: $("kOpenrouter").value.trim() },
     start_with_windows: $("startWin").checked, live_on_open: $("liveOpen").checked, hands_free: $("handsFree").checked, wake_word: $("wake").checked };
 }
 
@@ -305,7 +324,8 @@ function summary() {
   const rows = [["Install folder", c.dir], ["Assistant", `${c.name}${c.call ? ` (calls you ${c.call})` : ""}`],
     ["Language", lang ? lang.name : c.language], ["Talking", c.engine === "live" ? `Live · ${c.live_voice}` : "Classic"],
     ["Look", `${({ dark: "Dark", light: "Light", system: "Auto" })[c.theme]} · ${c.face[0].toUpperCase() + c.face.slice(1)} · ${c.chat_script === "urdu" ? "Urdu chat" : "English-letter chat"}`],
-    ["AI keys", keys.length ? keys.join(", ") : "none yet (add them later in Settings)"],
+    ["AI on this PC", c.local_ai ? (info.local && info.local.model ? `Yes: Ollama and ${info.local.model}, set up when the app opens` : "Yes, set up when the app opens") : "No"],
+    ["Cloud AI keys", keys.length ? keys.join(", ") : "none (optional, add them later in Settings)"],
     ["Start with Windows", yes(c.start_with_windows)], ["Live call on open", yes(c.live_on_open)],
     ["Hands-free / wake word", `${yes(c.hands_free)} / ${yes(c.wake_word)}`]];
   if (info.old) rows.splice(1, 0, ["Bring over old copy", c.migrate ? "Yes" : "No"]);
@@ -341,6 +361,7 @@ async function next() {
   if (key === "ai") {
     const bad = ["Gemini", "Groq", "Openrouter"].find(id => { const v = $("k" + id).value.trim(); return v && !/^[A-Za-z0-9_\-.:]{16,200}$/.test(v); });
     $("keyErr").textContent = bad ? `That ${bad === "Openrouter" ? "OpenRouter" : bad} key doesn't look right. Paste the whole key.` : "";
+    if (bad) $("keysBox").open = true;
     if (bad) return;
   }
   if (key === "ready") { step++; show(); busy = true; api().install(choices()); return; }

@@ -13,13 +13,14 @@ INSTALL (English)
     Press "More info", then "Run anyway". (It says that about every app that isn't code-signed.)
     Does the browser say the file is "not commonly downloaded"? Choose Keep.
 
- 3. Follow the steps: folder, name, language, voice, look, AI keys, startup.
+ 3. Follow the steps: folder, name, language, voice, look, your AI, startup.
     Everything already has a good answer, so you can just press Next. No admin password is needed.
 
  4. Press Finish. The app opens. Later, open it from the Desktop or the Start Menu.
 
- AI keys: they are free and you can add them later in Settings. Without any key the app opens,
- but it can't answer until you add one (or set up Local AI). Setup has a "get one" link for each.
+ YOUR AI:  "Free AI on this PC" is ticked. When the app first opens it looks at your PC, installs
+ Ollama (free, about 2 GB, checked before it runs) and downloads the model that fits your PC. No key,
+ works offline, nothing leaves your PC. Cloud keys (Gemini, Groq) are optional; Live calls need Gemini.
 
  UPDATE:    run the newer Setup. Your settings, memories and keys stay.
  REMOVE:    Windows Settings > Apps > Installed apps > Personal Assistant > Uninstall.
@@ -36,13 +37,14 @@ INSTALL (Roman Urdu)
     "More info" dabayein, phir "Run anyway". (Jo app code-signed na ho, us par Windows yehi kehta hai.)
     Browser kahe ke file "not commonly downloaded" hai? Keep chunein.
 
- 3. Steps par chalein: folder, naam, zubaan, awaz, look, AI keys, startup.
+ 3. Steps par chalein: folder, naam, zubaan, awaz, look, your AI, startup.
     Har jagah theek jawab pehle se hai, sirf Next dabate jayen. Admin password nahi chahiye.
 
  4. Finish dabayein. App khul jayegi. Baad mein Desktop ya Start Menu se kholein.
 
- AI keys: muft hain, baad mein Settings mein bhi daal sakte hain. Bina key ke app khulti hai magar
- jawab nahi de sakti, jab tak ek key na dalein (ya Local AI na lagayein). Setup mein har key ka link hai.
+ YOUR AI:  "Free AI on this PC" pehle se chuna hua hai. App pehli baar khulte hi aapka PC dekhti hai,
+ Ollama lagati hai (muft, takreeban 2 GB, chalne se pehle check) aur aapke PC ke mutabiq model download
+ karti hai. Koi key nahi, internet ke baghair chalta hai. Cloud keys (Gemini, Groq) optional hain.
 
  UPDATE:    nayi Setup chalayein. Settings, memories aur keys waisi hi rehti hain.
  HATANA:    Windows Settings > Apps > Installed apps > Personal Assistant > Uninstall.

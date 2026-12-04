@@ -210,6 +210,7 @@ class Api:
             "languages": languages.choices(), "live_voices": languages.LIVE_VOICES,
             "reading_voices": [{"id": v, "name": n} for v, n in tts.VOICES],
             "keys": {k: bool(env.get(name) or os.environ.get(name)) for k, name in KEYS.items()},
+            "local": _local_plan(settings),
             "s": {"name": settings.get("assistant_name") or "Jarvis", "call": prof.get("call", ""), "user_name": prof.get("name", ""),
                   "language": settings.get("language") or "en", "live_voice": settings.get("live_voice") or "Charon",
                   "reading_voice": settings.get("reading_voice") or "en-GB-RyanNeural",
@@ -365,6 +366,12 @@ class Api:
         for k in ("hands_free", "wake_word", "start_with_windows", "live_on_open"):
             put(k, bool(c.get(k, True)))
         put("setup_done", True)                         # the app won't ask all this again
+        if c.get("local_ai") is True:                   # your yes: the app sets up free AI on this PC when it opens
+            put("local_ai_auto", True)
+            if schedule.get_setting("local_offer") != "done":
+                put("local_offer", None)
+        elif c.get("local_ai") is False:
+            put("local_ai_auto", False)
         keys = {KEYS[k]: str(v).strip() for k, v in (c.get("keys") or {}).items()
                 if k in KEYS and re.fullmatch(r"[A-Za-z0-9_\-.:]{16,200}", str(v or "").strip())}
         if keys:
@@ -380,6 +387,18 @@ class Api:
     def close(self) -> None:
         if self._window:
             self._window.destroy()
+
+
+def _local_plan(settings: dict) -> dict | None:
+    """This PC and the model that fits it, for the AI step (read only; nothing goes out)."""
+    try:
+        from jarvis import local_ai, localsetup
+        if local_ai.running() and local_ai.pick_model():
+            return {"ready": local_ai.pick_model()}
+        return localsetup.plan()
+    except Exception as e:                              # (Setup still works without it)
+        print(f"[setup] local AI plan: {type(e).__name__}: {e}")
+        return None
 
 
 def _save_env(new: dict[str, str]) -> None:

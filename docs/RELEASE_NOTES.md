@@ -1,4 +1,4 @@
-# Personal Assistant 1.31.13
+# Personal Assistant 1.31.14
 
 A personal AI assistant for Windows: it talks, listens and gets things done on your PC, in English, Urdu or almost any language. Free.
 
@@ -7,7 +7,7 @@ A personal AI assistant for Windows: it talks, listens and gets things done on y
 | File | For whom |
 |---|---|
 | **`Personal-Assistant-Setup.exe`** | everyone: the one file you need |
-| `Personal-Assistant-1.31.13.zip` | the same Setup in a folder with the instructions (if your browser blocks `.exe` files) |
+| `Personal-Assistant-1.31.14.zip` | the same Setup in a folder with the instructions (if your browser blocks `.exe` files) |
 | `SHA256.txt` | to check the download (optional) |
 | *Source code (zip / tar.gz)* | developers only: **there is no app inside** |
 
@@ -18,6 +18,14 @@ A personal AI assistant for Windows: it talks, listens and gets things done on y
 Windows 10 (1809 or newer) or 11, 64-bit. Updating: run this Setup; your settings, memories and keys stay. Problems: [Install help](https://github.com/gulmuhammad-sudo/Jarvis-Ai-Personal-Assistant/blob/main/docs/INSTALL.md).
 
 **Urdu:** `Personal-Assistant-Setup.exe` download karke kholein. Windows roke to **More info → Run anyway**. Phir Next dabate jayen. *Source code* wali file mein app nahi hoti.
+
+## 1.31.14: updated model and updated agent
+
+- **Free AI on every PC, set up for you.** Setup now puts "Free AI on this PC" first (keys are optional). The app looks at the PC
+  it's on (memory, graphics card, processor, free space), installs Ollama (free, about 2 GB, checked twice and its signature
+  confirmed by Windows before it runs, no administrator needed) and downloads the Qwen 2.5 model that fits that PC: it talks and
+  does work with the assistant's tools, offline, and nothing leaves the PC.
+- Already installed? The app asks once: "Free AI on this PC?", with your PC's numbers. Or AI Models › Install and set up for me.
 
 ## 1.31.13: bugs and bugs fixed
 

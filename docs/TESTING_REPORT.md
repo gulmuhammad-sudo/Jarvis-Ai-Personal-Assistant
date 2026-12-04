@@ -11,6 +11,17 @@ set PA_TEST_NETWORK=1 && .venv\Scripts\python -m pytest tests   # also the onlin
 .venv\Scripts\python packaging\build.py              # then smoke-test the packaged exe (see below)
 ```
 
+## 2026-12-04 — Updated model and updated agent (v1.31.14)
+
+| Suite | Result | Notes |
+|---|---|---|
+| `pytest tests` | 1581 passed, 4 skipped | new: test_localsetup.py (35): the model for 7 kinds of PC, short space, only a separate graphics card counts, 6 kinds of wrong installer thrown away, the installer's flags (no administrator), the signature check's path never code, the whole flow with fakes, the question, the page's buttons, Setup's tick; and every script of the three pages parsed by Node |
+| Packaged exe 1.31.14 | 80 / 80 and 229 / 229 | new: the PC check and the model in the built app; the question and the button on its page |
+| What a new user gets (the release files) | 15 / 15 | |
+| Leak check of the built app | nothing found | |
+| The test copy at 1534×787 | checked | the question with this PC's numbers (11.8 GB, AMD Radeon shared, 8 cores → qwen2.5:3b); Not now, Don't ask again, Close, AI Models › Install and set up for me; progress and error cards; Setup's "Your AI" step at 900×640 with its keys folded away |
+| Not run | | a real Ollama download and install (needs the owner's yes on a real PC) |
+
 ## 2026-11-26 — Bugs and bugs fixed (v1.31.13)
 
 | Suite | Result | Notes |

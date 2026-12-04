@@ -6,7 +6,7 @@ Ollama is a separate free program (https://ollama.com). This module only talks t
 - one chat request (Ollama's own /api/chat, so the context size can be set: small models default to a
   context too short for the assistant's instructions and tools).
 
-Nothing here downloads or installs Ollama itself: the app sends you to ollama.com for that.
+Nothing here downloads or installs Ollama itself: localsetup.py does that, after your yes.
 """
 from __future__ import annotations
 

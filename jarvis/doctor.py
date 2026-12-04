@@ -211,7 +211,7 @@ def _ais(hub: Any) -> list[dict]:
     limited = [r for r in rows if r["status"] == "limited"]
     down = [r for r in rows if r["status"] == "offline" and r["detail"] not in ("not available", "Ollama isn't running")]
     if not good:
-        return [_row("ai", "AI", BAD, "No AI can answer. Add a free key (Settings › Run setup › AI keys), or install Ollama", "ai", "models")]
+        return [_row("ai", "AI", BAD, "No AI can answer. AI Models › Install and set up for me puts free AI on this PC, or add a free key (Settings › Run setup)", "ai", "models")]
     text = ", ".join(r["label"] for r in good) + " ready"
     if limited:
         text += "; at its limit for now: " + ", ".join(r["label"] for r in limited)
@@ -555,7 +555,7 @@ def _fix_ai(hub: Any) -> str:
     local_ai._ask()
     hub.rebuild_brain()
     names = getattr(hub.brain, "names", [])
-    return f"Ready: {', '.join(names)}." if names else "No AI is available yet. Add a free key, or install Ollama."
+    return f"Ready: {', '.join(names)}." if names else "No AI is available yet. AI Models › Install and set up for me puts free AI on this PC, or add a free key."
 
 
 def _fix_mic(hub: Any) -> str:

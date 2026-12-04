@@ -1100,6 +1100,20 @@ body.rec .shell { padding-top: var(--recH, 38px); box-sizing: border-box; } body
 .plancard ul { margin: 0; padding: 0; } .plancard li i { font-style: normal; width: 14px; text-align: center; }
 .plancard li.doing { color: var(--cyan); } .plancard li.done { color: var(--green); } .plancard li.failed { color: var(--red); } .plancard li.skipped { color: var(--dim); text-decoration: line-through; }
 body.focus .plancard { display: none !important; }
+/* free AI on this PC: the question, then progress */
+.lacard { top: 76px; bottom: auto; width: min(380px, calc(100vw - 36px)); max-height: calc(100vh - 100px); z-index: 46; }
+body.focus .lacard:not([hidden]) { display: block !important; }
+.lacard p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.lacard p b { color: var(--text); font-weight: 600; }
+.lacard .lapc { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12px; margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); }
+.lacard .lapc span { color: var(--dim); } .lacard .lapc em { font-style: normal; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+.lacard .labar { height: 4px; border-radius: 4px; background: rgba(var(--c-ink), .15); overflow: hidden; margin: 4px 0 10px; }
+.lacard .labar i { display: block; height: 100%; background: var(--cyan); transition: width .5s; }
+.lacard .labar.wait i { width: 30% !important; animation: laWait 1.4s ease-in-out infinite; }
+@keyframes laWait { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+.lacard .labtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.lacard .labtns .btn { height: 34px; }
+.lacard .err { color: var(--red); }
 /* PC care */
 .pccare { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; margin-bottom: 4px; }
 .pcbox { animation: rowIn .35s cubic-bezier(.2, .8, .2, 1) both; }
@@ -1746,7 +1760,7 @@ body.focus .hero { background: none; box-shadow: none; }
           <h4 class="sec">HOW TO SWITCH</h4>
           <div class="item"><span class="ico"><i data-ic="swap"></i></span><div><b>Press Use on a provider above, or say "Groq pe chalo" / "use OpenRouter"</b>
             <small>The one you pick answers first and the others stay as backup. "Automatic" goes back to the normal order. Live voice calls always use Gemini Live; switch to Classic style in Settings to talk to another AI by voice.</small></div></div>
-          <div class="item"><span class="ico"><i data-ic="note"></i></span><div><b>Add a free cloud AI: Settings › Run setup › AI keys</b>
+          <div class="item"><span class="ico"><i data-ic="note"></i></span><div><b>Add a free cloud AI (optional): Settings › Run setup › Your AI</b>
             <small>Gemini, Groq or OpenRouter keys are free. They are stored encrypted for your Windows account.</small></div></div>
         </div>
       </section>
@@ -1990,6 +2004,7 @@ body.focus .hero { background: none; box-shadow: none; }
 </div>
 
 <aside class="plancard" id="planCard" aria-live="polite" hidden></aside>
+<aside class="plancard lacard" id="laCard" aria-live="polite" role="dialog" aria-label="Free AI on this PC" hidden></aside>
 <div class="fdock" id="fdock" role="toolbar" aria-label="Voice controls">
   <button id="fdHf" title="Hands-free" aria-label="Hands-free on or off" aria-pressed="false"><i data-ic="zap"></i></button>
   <button id="fdMic" class="fdmic" title="Talk (Ctrl+Space)" aria-label="Talk"><i data-ic="mic"></i></button>
@@ -2712,6 +2727,12 @@ function handleOne(ev) {
         if (!greeted && last && last.greeting && !last.quiet) speak(last.text); }
       greeted = true;
       confirmQueue = ev.pending || []; showConfirm();
+      laCheck();
+      break;
+    case "local_offer": laAsk(ev); break;
+    case "local_setup":
+      laProgress(ev);
+      if ((ev.done || ev.error) && !ev.busy && localInfo) loadLocal();
       break;
   }
 }
@@ -3344,8 +3365,9 @@ function renderLocal(pull) {
   if (!L.running) {
     html += row("cpu", L.installed ? "Ollama is installed but not running" : "Free AI that runs on this PC",
       L.installed ? "Start it to use AI offline. Nothing leaves your computer." :
-        "Install Ollama (free) and the assistant can think without internet or API keys. Download it from ollama.com, install, then press Check again.",
-      `${L.installed ? "" : '<button class="btn" data-local="get_ollama">Get Ollama</button>'}<button class="btn" data-local="rescan">${L.installed ? "Start" : "Check again"}</button>`);
+        (L.setup && L.setup.busy ? esc(L.setup.text) + (L.setup.frac != null ? ` ${Math.round(L.setup.frac * 100)}%` : "") :
+          "Ollama (free) lets the assistant think without internet or API keys. The app looks at this PC, installs Ollama and downloads the model that fits it."),
+      `${L.installed ? "" : '<button class="btn on" id="laMine">Install and set up for me</button>'}<button class="btn" data-local="rescan">${L.installed ? "Start" : "Check again"}</button>`);
   } else {
     const usable = L.models.filter(m => m.tools);
     html += row("cpu", L.model ? `Local AI ready: ${esc(L.model)}` : "Ollama is running: download a model",
@@ -3370,6 +3392,69 @@ function renderLocal(pull) {
     if (confirm(`Download ${r.name} (${r.size}) from Ollama? It stays on this PC.`)) loadLocal({ action: "pull", model: r.name });
   });
   $("preferLocal").onclick = () => loadLocal({ prefer_local: !L.prefer_local });
+  if ($("laMine")) { $("laMine").disabled = !!(L.setup && L.setup.busy); $("laMine").onclick = laPlan; }
+  if (L.running && !L.model && !(L.setup && L.setup.busy))
+    box.insertAdjacentHTML("afterbegin", row("zap", "Let the app pick", "It looks at this PC and downloads the model that fits it.", '<button class="btn on" id="laPick">Pick for this PC</button>'));
+  if ($("laPick")) $("laPick").onclick = laPlan;
+}
+
+// ---------- free AI on this PC: one question (with what this PC has), then progress ----------
+const laBox = () => $("laCard");
+function laClose() { laBox().hidden = true; laBox().innerHTML = ""; }
+async function laCheck() {           // after a start or reload: a question still open, or a setup still running
+  try {
+    const j = await (await fetch(`/api/local?token=${TOKEN}`, { cache: "no-store" })).json();
+    if (j.setup && (j.setup.busy || j.setup.error && laBox().dataset.k === "run")) laProgress(j.setup);
+    else if (j.offer) laAsk(j.offer);
+  } catch { }
+}
+async function laPlan() {            // the AI Models page's button: the same question, for this PC
+  const box = laBox();
+  box.dataset.k = "look"; box.hidden = false;
+  box.innerHTML = `<h4>${icon("cpu")}<span>Free AI on this PC?</span></h4><p>Looking at this PC…</p><div class="labar wait"><i></i></div>`;
+  try { const j = await (await fetch("/api/local", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis-Token": TOKEN }, body: '{"action":"plan"}' })).json(); laAsk(j.plan, false); }
+  catch { box.innerHTML = `<p class="err">Couldn't look at this PC just now.</p>`; setTimeout(laClose, 4000); }
+}
+function laAsk(p, start = true) {   // start: the app's own question (closing it = Not now)
+  if (!p || !p.pc) return;
+  const c = p.pc, box = laBox();
+  const gpu = c.own_gpu ? `${esc(c.gpu)} (${c.vram_gb} GB)` : (c.gpu ? `${esc(c.gpu)}, shared memory` : "none found");
+  box.dataset.k = "ask";
+  box.innerHTML = `<h4>${icon("cpu")}<span>Free AI on this PC?</span><button id="laX" title="Close" aria-label="Close">${icon("x")}</button></h4>
+    <p>Set up AI that runs on your computer: no keys, no internet needed, nothing leaves this PC.</p>
+    <div class="lapc"><span>Memory</span><em>${c.ram_gb} GB</em><span>Graphics</span><em>${gpu}</em>
+      <span>Processor</span><em>${esc(c.cpu || "")}${c.cpu ? " · " : ""}${c.cores} cores</em><span>Free space</span><em>${c.free_gb} GB</em></div>
+    ${p.model ? `<p>Best fit: <b>${esc(p.model)}</b> (${p.size_gb} GB). It talks and does work with the assistant's tools; ${esc(p.why)}.</p>
+      <p>${p.ollama_installed ? "Ollama is already installed." : "First <b>Ollama</b> (free, about 2 GB) from its official GitHub page. Checked before it runs: its checksum and Ollama's signature. Installed for your Windows account only."}</p>
+      <div class="labtns"><button class="btn" id="laNever">Don't ask again</button><button class="btn" id="laLater">Not now</button><button class="btn on" id="laYes">${icon("check")}Yes, set it up</button></div>`
+    : `<p class="err">${esc(p.why)}</p><div class="labtns"><button class="btn" id="laLater">OK</button></div>`}`;
+  box.hidden = false;
+  $("laX").onclick = () => { if (start) post("/api/local", { action: "later" }); laClose(); };
+  $("laLater").onclick = () => { if (start || p.model) post("/api/local", { action: "later" }); laClose(); };
+  if ($("laNever")) $("laNever").onclick = () => { post("/api/local", { action: "never" }); laClose(); };
+  if ($("laYes")) $("laYes").onclick = async () => {
+    $("laYes").disabled = true;
+    try {
+      const j = await (await post("/api/local", { action: "setup" })).json();
+      if (j.error) laProgress({ error: j.error }); else laProgress(j.setup || { busy: true, text: "Looking at this PC" });
+    } catch { laProgress({ error: "The app didn't answer." }); }
+  };
+}
+function laProgress(s) {
+  const box = laBox();
+  if (box.dataset.k === "ask" && !box.hidden && !s.busy && !s.error) return;
+  box.dataset.k = "run";
+  const pct = s.frac != null ? Math.round(s.frac * 100) : null;
+  box.innerHTML = `<h4>${icon(s.error ? "info" : s.done ? "check" : "cpu")}<span>${s.error ? "Local AI couldn't be set up" : s.done ? "Local AI is ready" : "Setting up local AI"}</span>
+      <em>${pct != null && s.busy ? pct + "%" : ""}</em>${s.busy ? "" : `<button id="laX" title="Close" aria-label="Close">${icon("x")}</button>`}</h4>
+    ${s.error ? `<p class="err">${esc(s.error)}</p>` : `<p>${esc(s.text || "")}</p>`}
+    ${s.busy ? `<div class="labar${pct == null ? " wait" : ""}"><i style="width:${pct ?? 0}%"></i></div><p>You can keep using the app. Closing it stops the download.</p>` : ""}
+    ${s.busy ? "" : `<div class="labtns">${s.error ? '<button class="btn" id="laAgain">Try again</button>' : ""}<button class="btn on" id="laOk">OK</button></div>`}`;
+  box.hidden = false;
+  if ($("laX")) $("laX").onclick = laClose;
+  if ($("laOk")) $("laOk").onclick = laClose;
+  if ($("laAgain")) $("laAgain").onclick = laPlan;
+  if (localInfo && $("localCard") && !s.done && !s.error) { localInfo.setup = s; renderLocal(); }
 }
 
 // ---------- memory / tools pages ----------

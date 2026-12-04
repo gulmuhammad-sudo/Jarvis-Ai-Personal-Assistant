@@ -106,8 +106,8 @@ py -3.15 -m venv .venv
 .venv\Scripts\python packaging\build.py  # makes Personal Assistant Setup.exe and the release files
 ```
 
-No key is needed to start: without one it says so, and you add free Gemini or Groq keys in its setup, or install
-[Ollama](https://ollama.com) for AI on your PC.
+No key is needed: on first start the app looks at the PC it's on, installs [Ollama](https://ollama.com) (checked before it
+runs) and downloads the model that fits that PC, after your yes. Free Gemini or Groq keys are optional extras.
 
 | Folder | What's in it |
 |---|---|

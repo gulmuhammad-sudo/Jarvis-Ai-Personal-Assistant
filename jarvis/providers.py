@@ -498,8 +498,8 @@ class MultiBrain:
 
     def ask(self, user_text: str) -> str:
         if not self.backends:
-            msg = ("No AI is set up yet. For free AI on this PC (works offline), install Ollama and download a model "
-                   "on the AI Models page; or add a free Gemini or Groq key in Settings.")
+            msg = ("No AI is set up yet. For free AI on this PC (works offline), press Install and set up for me on the "
+                   "AI Models page: it installs Ollama and the model that fits this PC. Or add a free Gemini or Groq key in Settings.")
             self.on_text(msg)
             return msg
         failures: list[str] = []
