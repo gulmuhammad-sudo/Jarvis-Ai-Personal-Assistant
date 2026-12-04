@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what was done, how it was tested, what is open, the next task.
 
+## 2026-12-04 — Session 2, part 32: updated (v1.40.1)
+
+**Asked by the owner** — not on the owner's PC, but on every new install: look at the PC and install Ollama and a model that fits. When a
+new version comes out, a card at the side (not the middle) with a button that fetches it from GitHub and installs it, and a choice to
+update by itself. Release notes only about that version; the release is named "Personal Assistant 1.40.1" and the numbers go on from
+there. The light theme white and blue, the README's demo again, pushed from gulmuhammad-sudo, the commit "Updated", through a pull
+request that Claude manages and merges.
+
+**Done** — `updates.py`: Ask me / Install by itself / Don't look, `card()`, `later()`, `update_now()` (download, the three checks, a
+restore point, Setup's quiet mode with `--open`), listeners; the page's corner card and Settings › Updates; `Hub._update_when_quiet`.
+"Free AI on this PC" ticked only for a new install. The light theme in white and blue in the app, Setup and the phone page; a new
+demo GIF. Tests 1592 passed, 4 skipped; exe 80 / 80 and 231 / 231; new user 15 / 15; leak check clean. A build failed once because an
+old test copy of the app still held the build folder; it was stopped and the build passed.
+
 ## 2026-12-04 — Session 2, part 31: updated model and updated agent (v1.31.14)
 
 **Asked by the owner** — cloud keys shouldn't come first. When someone installs the app, offer to install Ollama and install it
