@@ -8,7 +8,8 @@ makes the shortcuts and adds "Personal Assistant" to Windows Settings > Apps (wi
 The new program files are unpacked next to the old ones and swapped in at the end: if anything goes wrong on the way
 (no space, the PC switched off), the installed version still works.
 
-    "Personal Assistant Setup.exe" --silent [--dir FOLDER]     no window, no questions; keeps your settings
+    "Personal Assistant Setup.exe" --silent [--dir FOLDER] [--open]   no window, no questions; keeps your settings
+                                                                      (--open: the app opens again when it's done)
     "Personal Assistant Setup.exe" --check FILE                checks itself and this PC, writes the result to FILE, installs nothing
 """
 from __future__ import annotations
@@ -481,16 +482,20 @@ def selfcheck(out: Path) -> None:
     out.write_text(json.dumps(r), encoding="utf-8")
 
 
-def silent(target: Path) -> int:
+def silent(target: Path, then_open: bool = False) -> int:
+    """No window, no questions, settings kept. then_open: the app's own Update now, so the app opens again afterwards."""
     api = Api()
     if api._existing and target == DEFAULT_DIR:
         target = Path(api._existing["dir"])
     try:
         api._install({"dir": str(target), "desktop": True, "keep_settings": True, "start_with_windows": False})
-        return 0
     except RuntimeError as e:
         print(e, file=sys.stderr)
         return 1
+    if then_open and not TEST:
+        env = {k: v for k, v in os.environ.items() if k not in ("JARVIS_DATA_DIR", "PYINSTALLER_RESET_ENVIRONMENT")}
+        subprocess.Popen([str(target / install.EXE_NAME)], cwd=str(target), env=env, close_fds=True)
+    return 0
 
 
 def _only_one() -> bool:
@@ -517,7 +522,7 @@ def main() -> None:
         return selfcheck(Path(args[args.index("--check") + 1]))
     if "--silent" in args or "/S" in args:
         _splash_off()
-        sys.exit(silent(Path(args[args.index("--dir") + 1]) if "--dir" in args else DEFAULT_DIR))
+        sys.exit(silent(Path(args[args.index("--dir") + 1]) if "--dir" in args else DEFAULT_DIR, "--open" in args))
     try:
         import ctypes
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("PersonalAssistant.Setup")

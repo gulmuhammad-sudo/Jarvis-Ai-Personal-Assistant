@@ -65,6 +65,7 @@ class Hub:
         self._asked_now = False                              # ... with your last message
         self.pending: dict[str, dict] = {}  # confirm id -> {"event", "allow"}
         self.state = "idle"  # idle | listening | thinking
+        self._last_busy = time.time()       # (Install by itself waits for 5 quiet minutes, also after a start)
         # spoken replies: as you left them (demo copies with JARVIS_NO_SPEAK=1 stay quiet)
         self.speak = os.environ.get("JARVIS_NO_SPEAK") != "1" and schedule.get_setting("speak", True) is not False
         self.voice_mode = False
@@ -191,6 +192,8 @@ class Hub:
 
     def set_state(self, state: str) -> None:
         self.state = state
+        if state != "idle":
+            self._last_busy = time.time()             # (Install by itself waits for 5 quiet minutes)
         self.emit("state", state=state)
 
     # ---------- brain callbacks ----------
@@ -351,6 +354,19 @@ class Hub:
             print(f"[documents] {type(e).__name__}: {e}")
         if not lock.is_locked() and parts.is_on("automations"):                       # timed automations wait while the app is locked
             self.runner.tick(now)
+        try:
+            self._update_when_quiet()
+        except Exception as e:
+            print(f"[updates] {type(e).__name__}: {e}")
+
+    def _update_when_quiet(self) -> None:
+        """Settings › Updates › Install by itself: the downloaded, checked version goes in when nothing is happening."""
+        v = updates.install_due()
+        busy = self.state != "idle" or (self.live and self.live.active) or self.meeting_on() or self.screen.state()
+        if not v or busy or self.recording or self.pending or time.time() - getattr(self, "_last_busy", 0) < 300:
+            return
+        self.notify(f"Updating to version {v}: the app opens again in a minute.", "info")
+        updates.update_now(v)
 
     def _upcoming(self) -> list[dict]:
         try:
@@ -2236,6 +2252,15 @@ class Handler(BaseHTTPRequestHandler):
             updates.check()
         elif action == "auto":
             updates.set_auto(data.get("on") is True)
+        elif action == "mode":                              # Ask me / Install by itself / Don't look
+            updates.set_mode(str(data.get("mode")))
+        elif action == "card":                              # the corner card: a new version, unless Later today
+            return {"card": updates.card(), **updates.status()}
+        elif action == "later":
+            updates.later(str(data.get("version")))
+        elif action == "now":                               # the card's Update now: download, check, install, open again
+            Handler._may_restart()
+            updates.update_now(data.get("version"), ready=Handler._may_restart)
         elif action == "download":
             updates.start_download(data.get("version"))
         elif action == "install":
@@ -3269,6 +3294,7 @@ def main(open_window: bool = True, watchdog: bool = True, ready: threading.Event
     gpu.monitor()                                   # GPU usage, sampled every 2 s
     threading.Thread(target=HUB.weather_loop, daemon=True).start()
     threading.Thread(target=HUB.mic_watch, daemon=True).start()
+    updates.listen(lambda c: HUB.emit("update_ready", **c))   # a new version: the corner card
     t = threading.Timer(8, HUB.local_start_check)      # free AI on this PC: Setup's yes, or one question
     t.daemon = True
     t.start()

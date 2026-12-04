@@ -55,7 +55,9 @@ and its keys in `.env` next to the code).
   about 2 GB, checked before it runs) and downloads the model that fits: Qwen 2.5 in 1.5B, 3B, 7B or 14B. The assistant then
   thinks on this PC — offline, private, no limits — with any cloud AIs as backup ("Prefer local AI" decides which goes first).
 - **Settings › Privacy:** keep or clear the saved conversation; see a record of everything it did on this PC.
-- **Settings › Updates:** Look now for a new version (or once a day), Download, Install. Parts you don't use can be turned off there.
+- **Updates:** once a day the app looks for a new version; a card in the bottom-left corner offers **Update now** (it downloads,
+  checks and installs it, then opens again) or **Later**. Settings › Updates: Ask me / Install by itself / Don't look, Look now, and
+  going back to an earlier version. Parts you don't use can be turned off there.
 - **Settings › Backup:** one encrypted file of everything, by button or by itself; put back all or parts. Set a backup password to
   open it on another PC, and write it down.
 - **Settings › Health:** what works and what doesn't, with Fix buttons.

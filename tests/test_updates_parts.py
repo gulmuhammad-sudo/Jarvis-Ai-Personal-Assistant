@@ -220,10 +220,12 @@ def test_going_back_with_the_data_of_then(gh, monkeypatch):
     assert [e["text"] for e in storage.recent_events()] == ["in 1.31.6"]
 
 
-def test_by_itself_only_when_turned_on(gh):
+def test_looks_by_itself_unless_turned_off(gh):
     now = datetime.now()
+    assert updates.mode() == "ask"                                                                 # the default since 1.40.1
+    updates.set_mode("off")
     assert updates.tick(now, lambda *a: None) == 0 and gh.asked == []
-    updates.set_auto(True)
+    updates.set_mode("ask")
     told = []
     assert updates.tick(now, lambda m, k: told.append(m)) == 1
     import threading
@@ -257,9 +259,12 @@ def test_the_page_s_requests(gh, monkeypatch):
         x._json = lambda d, code=200: out.update(body=d, code=code)
         x._daily_api(page, action, data or {})
         return out["code"], out["body"]
-    assert call("updates", "load")[1]["auto"] is False
+    assert call("updates", "load")[1]["auto"] is True and call("updates", "load")[1]["mode"] == "ask"
     assert call("updates", "check")[1]["latest"]["version"] == NEW
-    assert call("updates", "auto", {"on": True})[1]["auto"] is True
+    assert call("updates", "auto", {"on": False})[1]["mode"] == "off"
+    assert call("updates", "mode", {"mode": "auto"})[1]["mode"] == "auto" and call("updates", "mode", {"mode": "x"})[0] == 400
+    assert call("updates", "card")[1]["card"] is None                                              # (this copy isn't installed)
+    assert call("updates", "now", {"version": NEW})[0] == 400
     assert call("updates", "install", {"version": NEW})[0] == 400
     assert call("updates", "download", {"version": "x"})[0] == 400 and call("updates", "x")[0] == 404
     assert len(call("parts", "load")[1]["features"]) == len(parts.FEATURES)
