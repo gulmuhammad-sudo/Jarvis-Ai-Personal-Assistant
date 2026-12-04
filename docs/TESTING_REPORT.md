@@ -11,6 +11,17 @@ set PA_TEST_NETWORK=1 && .venv\Scripts\python -m pytest tests   # also the onlin
 .venv\Scripts\python packaging\build.py              # then smoke-test the packaged exe (see below)
 ```
 
+## 2026-12-04 — Updated (v1.40.1)
+
+| Suite | Result | Notes |
+|---|---|---|
+| `pytest tests` | 1592 passed, 4 skipped | new: test_update_card.py (11): the card only for a newer version, Later for a day, Don't look, Update now (download, check, quiet Setup, restart; refused on a source copy, a busy app or an older version), Install by itself only after 5 quiet minutes with no call or recording; test_updates_parts.py follows the three choices. One run before this had 1 failure in `test_a_day_has_everything_newest_first` (10 rows instead of 9); it passed in the next full run and alone, three times, so it stays open as a test that can fail by itself |
+| Packaged exe 1.40.1 | 80 / 80 and 231 / 231 | new: the update choices and the card's requests in the built app |
+| What a new user gets (the release files) | 15 / 15 | |
+| Leak check of the built app | nothing found | 755 files, 8196 modules, no value from `.env` |
+| The test copy at 1534×787 | checked | Settings › Updates (Ask me / Install by itself / Don't look); the corner card: Update now (the refusal on a source copy), Later, Close, progress; the white and blue theme on the dashboard and in Settings |
+| Not run | | a real update from one published release to the next on a PC (needs the next release); a real Ollama install (the owner said not now) |
+
 ## 2026-12-04 — Updated model and updated agent (v1.31.14)
 
 | Suite | Result | Notes |
