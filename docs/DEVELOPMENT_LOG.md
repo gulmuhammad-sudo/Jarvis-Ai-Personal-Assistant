@@ -15,6 +15,7 @@ Add an AI form, green `.llm.on` / "answering now"; the memory graph drawn again 
 the lines, ~30 fps only when seen); the location card, `/api/where`, `schedule.keep_location()` and `place_from_pc()`
 (Windows' location service, only on the button). Tests 1634 passed, 4 skipped; exe 80 / 80 and 250 / 250 (re-run after a flaky
 Wi-Fi answer and too little free space on C:); new user 15 / 15; leak check clean.
+Published on GitHub as "Personal Assistant 1.40.2" (Latest) on 2026-12-08. From now on commits carry no co-author line.
 
 ## 2026-12-04 — Session 2, part 32: updated (v1.40.1)
 
