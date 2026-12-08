@@ -2,6 +2,25 @@
 
 Each version is also a git tag (`git tag -n20 vX.Y.Z` shows its notes). Newest first.
 
+## 1.40.2 — 2026-12-08
+- A quick tour of the Command Center on the first start of a new install: one thing lit at a time with a short card (what it is,
+  what it shows), 17 or 18 steps (the face's own controls only when it starts with just the face), Next / Back / Skip, arrow keys and
+  Esc. Setup marks a new install (`tour` = due), so does the app's own welcome setup the first time; seeing or skipping it marks it
+  done. Settings › Quick tour › Take the tour shows it again.
+- Your own AIs: AI Models › Add an AI. Any service that answers in the OpenAI chat format (ChatGPT, Claude, Mistral, Grok as
+  presets, or Other with its address). Name, address, API key, model; **Check key** asks the service which models the key can use.
+  The key goes to keys.dat (encrypted, `CUSTOM_<ID>_API_KEY`), the rest to the settings (`custom_ais`, up to 8). They take part
+  like the built-in ones (Use, Automatic, backup order after the built-in ones) and show on the Command Center's Models card.
+  https only (http just for a server on this PC); no key in any answer or the audit log. Remove takes the key too.
+- The AI answering now is green (Models card and AI Models page, "answering now"). The one you switched to last comes first in
+  both lists, then the one before (`ai_recent`, newest first).
+- The memory graph on the Command Center moves: spread-out points (your memories and a few faint ones), each joined to its
+  nearest two or three, drifting slowly, with small lights running along the lines and a soft glow. About 30 frames a second, only
+  while you can see it; still when Windows asks for less motion. Click it to open Memory.
+- After the tour (first start of a new install), a small card asks where you are: **Use this PC's location** (Windows' location
+  service, then the city name from OpenStreetMap), **Yes, that's right** for the guess from the internet connection, or type a
+  city. **Not now** closes it. Prayer times and weather use it. (`where_ask` = due, like the tour.)
+
 ## 1.40.1 — 2026-12-04
 Updates from inside the app (the version line is now 1.40.x).
 - The app looks for a new version once a day (Settings › Updates › When a new version comes: Ask me, the default; Install by itself;

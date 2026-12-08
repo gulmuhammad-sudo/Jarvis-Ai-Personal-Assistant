@@ -81,6 +81,9 @@ and its keys in `.env` next to the code).
 - **Noise reduction:** Settings → Microphone → Noise reduction turns fans, AC and room chatter down. A headset helps most.
 - **First start:** a short welcome setup asks for the assistant's name, what it calls you, your language (19 built
   in, or type any other), voices, look, hands-free and your free AI keys. Settings → Assistant → Run setup repeats it.
+  Then a quick tour shows what is where in the Command Center, one card at a time (Next, Back, Skip or Esc);
+  Settings → Quick tour → Take the tour shows it again. Then a small card asks where you are (this PC's location,
+  yes to the guess, or type your city; Not now closes it).
 - **Approvals:** say "haan" / "yes" once and that kind of action (e.g. PowerShell) isn't asked again until the app
   restarts. Files in Desktop/Documents/Downloads are created without asking at all.
 - **Activity:** click an item to see exactly what was done and its result.
@@ -98,6 +101,11 @@ and its keys in `.env` next to the code).
 - **Which AI answers:** Settings → AI model, the **Use** buttons on the AI Models page, or say "Groq pe chalo" /
   "use OpenRouter" / "automatic". The one you pick answers first, the others stay as backup, and "Brain" in Core
   status shows who is answering. Live calls always use Gemini Live (choose Classic style to talk to another AI by voice).
+  The one answering now is green on the Models card and the AI Models page; the one you switched to last comes first.
+- **Your own AI (ChatGPT, Claude, Mistral, Grok...):** AI Models → Add an AI. Pick one (or Other and type its address),
+  paste your API key, press Check key and choose a model, then Add. It works like the others (Use, backup). The key is
+  kept encrypted on this PC; Remove deletes it. Up to 8.
+- **Memory graph** (Command Center): your memories as linked, drifting points. Click it to open Memory.
 - **New microphone:** plug in earbuds or a headset and Jarvis asks which mic to use (even mid-call).
 - **Memory:** search, filter by category, set stars (importance), edit (✎), forget (×), or "Combine all into one"
   (also by voice: "put all my memories into one"). **Graph** shows them as a map: you, your categories, each memory,

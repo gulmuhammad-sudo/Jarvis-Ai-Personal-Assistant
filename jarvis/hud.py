@@ -26,7 +26,7 @@ from urllib.parse import parse_qs, quote
 
 from . import __version__
 from . import live as live_mod
-from . import access, agents, alerts, approvals, audit, automations, backup, clock, connections, denoise, devapi, docindex, doctor, fit, parts, updates, gpu, guard, images, languages, learn, life, local_ai, localsetup, lock, mail, local_stt, local_tts, media, meet, memory, netlog, news, notes, peers, people, planner, plans, privacy, qr, remote, schedule, screenrec, netcheck, skills, software, stt, storage, sync, timeline, tools, travel, tts, urdu, vault, wake, winmgr
+from . import access, agents, alerts, approvals, audit, automations, backup, clock, connections, custom_ai, denoise, devapi, docindex, doctor, fit, parts, updates, gpu, guard, images, languages, learn, life, local_ai, localsetup, lock, mail, local_stt, local_tts, media, meet, memory, netlog, news, notes, peers, people, planner, plans, privacy, qr, remote, schedule, screenrec, netcheck, skills, software, stt, storage, sync, timeline, tools, travel, tts, urdu, vault, wake, winmgr
 from .brain import make_brain
 from .config import NOTES_DIR
 from .providers import provider_status
@@ -723,7 +723,9 @@ class Hub:
 
     def setup_info(self) -> dict:
         prof = memory.profile()
-        return {"done": bool(schedule.get_setting("setup_done")), "name": schedule.agent_name(),
+        return {"done": bool(schedule.get_setting("setup_done")), "tour": schedule.get_setting("tour") == "due",
+                "where": schedule.get_setting("where_ask") == "due",
+                "name": schedule.agent_name(),
                 "call": prof.get("call", ""), "user_name": prof.get("name", ""), "language": self.language,
                 "languages": languages.choices(), "theme": schedule.theme(), "hands_free": self.voice_mode,
                 "engine": self.voice_engine, "live_voice": live_mod.voice(), "live_voices": live_mod.VOICES,
@@ -761,6 +763,9 @@ class Hub:
             self.voice_engine = d["engine"]
             schedule.set_setting("voice_engine", self.voice_engine)
         added = self._save_keys(d.get("keys") or {})
+        if not schedule.get_setting("setup_done"):
+            schedule.set_setting("tour", "due")       # the first time: the quick tour of the Command Center comes next
+            schedule.set_setting("where_ask", "due")  # and then the question where you are
         if "hands_free" in d:
             self.toggle_voice_mode(bool(d["hands_free"]))
         schedule.set_setting("setup_done", True)
@@ -1613,6 +1618,8 @@ class Handler(BaseHTTPRequestHandler):
                                "saved": schedule.get_setting("mic")})
         if path == "/api/setup":
             return self._json(HUB.setup_info())
+        if path == "/api/where":
+            return self._json({"ask": schedule.get_setting("where_ask") == "due", "loc": schedule.known_location()})
         if path == "/api/profile":
             return self._json({"profile": memory.profile(), "fields": memory.PROFILE_FIELDS})
         if path == "/api/voices":
@@ -2237,6 +2244,55 @@ class Handler(BaseHTTPRequestHandler):
             return lock.settings()
         return None
 
+    def _where(self, data: dict) -> None:
+        """Where you are: this PC's own location, the guess from the internet connection, or a city you type. Or not now."""
+        action = data.get("action")
+        try:
+            if action == "pc":
+                privacy.look("location", "You asked to use this PC's location")
+                loc = schedule.place_from_pc()
+            elif action == "ok":
+                loc = schedule.keep_location(schedule.known_location() or {}, "saved")
+            elif action == "city":
+                city = str(data.get("city") or "").strip()
+                if not 2 <= len(city) <= 80 or any(c in city for c in "<>\"`"):
+                    return self._json({"error": "Type the name of your city."}, 400)
+                loc = schedule.set_location(city, str(data.get("country") or "").strip()[:80])
+            elif action == "later":
+                schedule.set_setting("where_ask", "done")
+                return self._json({"ok": True})
+            else:
+                return self._json({"error": "unknown action"}, 400)
+        except schedule.LocationError as e:
+            return self._json({"error": str(e)})
+        except ValueError as e:
+            return self._json({"error": str(e)}, 400)
+        schedule.set_setting("where_ask", "done")
+        audit.record("location_saved", source=loc.get("source"), city=loc.get("city"))
+        HUB.emit("settings", location=loc.get("city"))
+        return self._json({"ok": True, "loc": loc})
+
+    def _custom_ai(self, data: dict) -> None:
+        """Your own AIs on the AI Models page: the list, the models a key can use, add, remove."""
+        action = data.get("action")
+        try:
+            if action == "list":
+                return self._json({"presets": custom_ai.PRESETS, "items": custom_ai.items(), "max": custom_ai.MAX})
+            if action == "models":
+                return self._json({"models": custom_ai.models(data.get("base_url"), data.get("key"))})
+            if action == "add":
+                a = custom_ai.add(data.get("label"), data.get("base_url"), data.get("key"), data.get("model"), bool(data.get("vision")))
+                HUB.rebuild_brain()
+                return self._json({"ok": True, "ai": a, "items": custom_ai.items()})
+            if action == "remove":
+                if not custom_ai.remove(str(data.get("id") or "")):
+                    return self._json({"error": "There's no such AI."}, 404)
+                HUB.rebuild_brain()
+                return self._json({"ok": True, "items": custom_ai.items()})
+        except custom_ai.CustomAIError as e:
+            return self._json({"error": str(e)}, 400)
+        return self._json({"error": "unknown action"}, 400)
+
     @staticmethod
     def _may_restart() -> None:
         if HUB.live and HUB.live.active:
@@ -2753,6 +2809,12 @@ class Handler(BaseHTTPRequestHandler):
             HUB.emit("tool", keep=True, name="approval", args="I'll ask again before every risky action")
         elif self.path == "/api/setup":
             return self._json(HUB.apply_setup(data))
+        elif self.path == "/api/tour":
+            schedule.set_setting("tour", "done")       # seen (or skipped): it won't come by itself again
+        elif self.path == "/api/where":
+            return self._where(data)
+        elif self.path == "/api/custom_ai":
+            return self._custom_ai(data)
         elif self.path == "/api/settings":
             if "voice_mode" in data:
                 HUB.toggle_voice_mode(bool(data["voice_mode"]))

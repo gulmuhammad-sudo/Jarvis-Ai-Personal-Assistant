@@ -175,6 +175,72 @@ def set_location(city: str, country: str = "") -> dict:
     return loc
 
 
+def keep_location(loc: dict, source: str) -> dict:
+    """Save a place you said yes to (the guess from the internet connection, or this PC's own location)."""
+    try:
+        lat = None if loc.get("lat") is None else round(float(loc["lat"]), 4)
+        lon = None if loc.get("lon") is None else round(float(loc["lon"]), 4)
+    except (TypeError, ValueError):
+        lat = lon = None
+    city = str(loc.get("city") or "").strip()[:80]
+    if not city:
+        raise ValueError("No place to save.")
+    loc = {"city": city, "country": str(loc.get("country") or "").strip()[:80], "lat": lat, "lon": lon, "source": source}
+    with DATA_LOCK:
+        write_json(LOCATION_FILE, loc)
+    _prayer_cache.clear()
+    _weather_cache.clear()
+    _BACK.clear()
+    return loc
+
+
+_PC_PLACE = r"""
+Add-Type -AssemblyName System.Device
+$w = New-Object System.Device.Location.GeoCoordinateWatcher([System.Device.Location.GeoPositionAccuracy]::Default)
+$w.Start()
+$n = 0
+while ($w.Status -ne 'Ready' -and $w.Permission -ne 'Denied' -and $n -lt 120) { Start-Sleep -Milliseconds 100; $n++ }
+$p = $w.Position.Location
+if ($w.Permission -eq 'Denied') { 'DENIED' }
+elseif ($p.IsUnknown) { 'UNKNOWN' }
+else { [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0};{1}', $p.Latitude, $p.Longitude) }
+$w.Stop()
+"""
+
+
+class LocationError(Exception):
+    pass
+
+
+def place_from_pc() -> dict:
+    """Ask Windows where this PC is (its location service), then which city that is. Only when you press the button."""
+    import subprocess
+    try:
+        r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", _PC_PLACE], capture_output=True, text=True,
+                           timeout=25, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        out = (r.stdout or "").strip().splitlines()[-1:] or [""]
+    except Exception:
+        out = ["UNKNOWN"]
+    if out[0] == "DENIED":
+        raise LocationError("Windows doesn't let apps see the location. Turn it on in Windows Settings › Privacy & security › "
+                            "Location (also 'Let desktop apps access your location'), or type your city.")
+    m = re.fullmatch(r"(-?\d{1,3}(?:\.\d+)?);(-?\d{1,3}(?:\.\d+)?)", out[0])
+    if not m:
+        raise LocationError("Windows couldn't find this PC's location just now. Type your city instead.")
+    lat, lon = float(m[1]), float(m[2])
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise LocationError("Windows gave a place that can't be right. Type your city instead.")
+    city = country = ""
+    try:
+        a = _get_json(f"https://nominatim.openstreetmap.org/reverse?lat={lat:.4f}&lon={lon:.4f}&format=json&zoom=10",
+                      ua={"User-Agent": "Jarvis-personal-assistant/1.0"}).get("address", {})
+        city = a.get("city") or a.get("town") or a.get("village") or a.get("county") or a.get("state") or ""
+        country = a.get("country") or ""
+    except Exception:
+        pass
+    return keep_location({"city": city or f"{lat:.2f}, {lon:.2f}", "country": country, "lat": lat, "lon": lon}, "pc")
+
+
 def _where(loc: dict) -> str:
     if loc.get("lat") is not None:
         return f"{loc['lat']},{loc['lon']}"

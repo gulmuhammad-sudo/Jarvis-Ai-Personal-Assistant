@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what was done, how it was tested, what is open, the next task.
 
+## 2026-12-08 — Session 2, part 33: tour, your own AI, location (v1.40.2)
+
+**Asked by the owner** — after setup, when the app reaches the Command Center, a short introduction as popups: what is where and
+what it shows. On AI Models, a way to add another AI (ChatGPT and so on) with its name and API key, shown in the AI list and on the
+Command Center's Models card; the AI answering now in green; the one you switch to comes to the top (not the most used). A more
+engaging memory graph. After setup, ask for the location and accept it.
+
+**Done** — the tour (`TOUR`, `tourStart`, `/api/tour`, `tour` = due from setup); `custom_ai.py` (presets, checks, keys in keys.dat,
+`models()`, add, remove) joined into `providers.compatible()` / `chain()` / `provider_status()`, `in_order()` and `ai_recent`; the
+Add an AI form, green `.llm.on` / "answering now"; the memory graph drawn again (spread points, nearest links, drift, lights on
+the lines, ~30 fps only when seen); the location card, `/api/where`, `schedule.keep_location()` and `place_from_pc()`
+(Windows' location service, only on the button). Tests 1634 passed, 4 skipped; exe 80 / 80 and 250 / 250 (re-run after a flaky
+Wi-Fi answer and too little free space on C:); new user 15 / 15; leak check clean.
+
 ## 2026-12-04 — Session 2, part 32: updated (v1.40.1)
 
 **Asked by the owner** — not on the owner's PC, but on every new install: look at the PC and install Ollama and a model that fits. When a

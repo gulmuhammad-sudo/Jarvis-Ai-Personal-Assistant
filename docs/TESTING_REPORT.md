@@ -11,6 +11,17 @@ set PA_TEST_NETWORK=1 && .venv\Scripts\python -m pytest tests   # also the onlin
 .venv\Scripts\python packaging\build.py              # then smoke-test the packaged exe (see below)
 ```
 
+## 2026-12-08 — Tour, your own AI, location (v1.40.2)
+
+| Suite | Result | Notes |
+|---|---|---|
+| `pytest tests` | 1634 passed, 4 skipped | new: test_tour.py (8): the tour once after the first setup, a new install only, every step points at something, the memory graph rests when unseen; test_custom_ai.py (24): addresses, names, keys and models checked, the key encrypted and never in the settings, answers or audit log, remove takes the key, up to 8, the chain and the Models rows, the answering one first then the last chosen, Check key with a made-up service; test_where.py (10): this PC's location (Windows says yes, no, unknown, nonsense), yes to the guess, a typed city, Not now, asked once |
+| Packaged exe 1.40.2 | 80 / 80 and 250 / 250 | new: the tour, the location card and route, your own AI with a made-up service on this PC (Check key, a wrong key, add, refusals, on the Models list, remove). The first full run: 79 / 80 (the network check: this PC's Wi-Fi gave three different answers in a row) and 249 / 250 (local AI picked no model: drive C: had 6.8 GB free, Ollama needs 8). With more free space the second check passed 250 / 250; the first passed 75 / 75 without its 5 offline voice checks (Windows had cleared the voice files used for the test from the temp folder; those 5 passed in the first run) |
+| What a new user gets (the release files) | 15 / 15 | |
+| Leak check of the built app | nothing found | 755 files, 8197 modules, no value from `.env` |
+| The test copy at 1534×787 | checked | the tour (18 steps from the face, 17 from the panels; Next, Back, arrows, Esc, Settings › Take the tour); the location card (Yes, a typed city, Not now, a bad city); Add an AI with a made-up service (Check key, Add, green and first, a chat reached it, Remove); the moving memory graph |
+| Not run | | "Use this PC's location" for real (it would send this PC's place to OpenStreetMap); a real ChatGPT / Claude key |
+
 ## 2026-12-04 — Updated (v1.40.1)
 
 | Suite | Result | Notes |

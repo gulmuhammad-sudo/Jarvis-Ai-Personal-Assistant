@@ -286,6 +286,9 @@ class Api:
             self._progress(88, "Saving your choices")
             if not c.get("keep_settings"):
                 self._apply(c)
+            if not self._existing and not c.get("keep_settings"):
+                schedule.set_setting("tour", "due")     # a new install: the app shows its quick tour once
+                schedule.set_setting("where_ask", "due")  # and asks where you are
 
             self._progress(93, "Making shortcuts")
             if not TEST:

@@ -15,9 +15,10 @@ import os
 import re
 import socket
 import time
+import urllib.parse
 from typing import Callable
 
-from . import languages, local_ai, schedule, tools
+from . import custom_ai, languages, local_ai, schedule, tools
 from .brain import VOICE_OFF_NOTE, system_prompt, VOICE_ON_NOTE, ProviderError, make_claude
 from .config import provider_order
 
@@ -35,6 +36,11 @@ OPENAI_COMPATIBLE = {
                  "DEEPSEEK_API_KEY", "DEEPSEEK_MODEL", "deepseek-chat", False),
 }
 MAX_STEPS = 25
+
+
+def compatible() -> dict:
+    """The built-in ones and the AIs you added on the AI Models page."""
+    return {**OPENAI_COMPATIBLE, **custom_ai.table()}
 KEEP_MESSAGES = 30          # history kept per provider (free tiers have small token limits)
 URDU_NOTE = """
 URDU MODE IS ON: the user is speaking to you in Urdu. Always reply in natural, simple Urdu written in Urdu script
@@ -68,9 +74,9 @@ class OpenAICompatBrain:
                  on_text: Callable[[str], None], on_tool: Callable[[str, dict], None]):
         import openai
         self.openai = openai
-        label, base_url, key_env, model_env, default_model, vision = OPENAI_COMPATIBLE[name]
+        label, base_url, key_env, model_env, default_model, vision = compatible()[name]
         self.label, self.vision = label, vision
-        self.models = [m.strip() for m in (os.environ.get(model_env) or default_model).split(",") if m.strip()]
+        self.models = [m.strip() for m in ((os.environ.get(model_env) if model_env else "") or default_model).split(",") if m.strip()]
         self.model = self.models[0]
         self.client = openai.OpenAI(api_key=os.environ[key_env], base_url=base_url,
                                     max_retries=1, timeout=60)
@@ -376,6 +382,7 @@ def route(backends: list[tuple[str, object]], text: str) -> tuple[list[tuple[str
 def chain() -> list[str]:
     """Providers to try, in order: JARVIS_PROVIDERS, with local AI first (or last) unless it's listed there."""
     names = provider_order()
+    names += [n for n in custom_ai.table() if n not in names]          # the AIs you added come after the built-in ones
     if "ollama" not in names:
         names = ["ollama", *names] if prefer_local() else [*names, "ollama"]
     return names
@@ -398,6 +405,7 @@ class MultiBrain:
         self.down: dict[str, str] = {}      # label -> reason (removed for this session)
         self.limited: dict[str, str] = {}   # label -> last temporary error
 
+        table = compatible()
         for name in chain():
             try:
                 if name == "ollama":
@@ -412,8 +420,8 @@ class MultiBrain:
                         self.skipped.append("Claude (no ANTHROPIC_API_KEY)")
                         continue
                     label = "Claude"
-                elif name in OPENAI_COMPATIBLE:
-                    if not os.environ.get(OPENAI_COMPATIBLE[name][2]):
+                elif name in table:
+                    if not os.environ.get(table[name][2]):
                         continue  # no key for this provider: skip silently
                     backend = OpenAICompatBrain(name, ctx, self._text, self._tool)
                     label = backend.label
@@ -465,6 +473,8 @@ class MultiBrain:
             backend.model = model
         self.backends.sort(key=lambda lb: (lb[0] != lab, self.order.index(lb[0]) if lb[0] in self.order else 99))
         self.preferred = self.current = lab
+        recent = [x for x in (schedule.get_setting("ai_recent") or []) if isinstance(x, str) and x != lab]
+        schedule.set_setting("ai_recent", [lab, *recent][:12])          # the AI you switched to last comes first in the lists
         self.on_provider(lab)
         return f"Now using {lab}" + (f" ({getattr(backend, 'model', '')})" if getattr(backend, "model", "") else "") + "."
 
@@ -558,7 +568,8 @@ def provider_status(brain) -> list[dict]:
     names = getattr(brain, "names", [])
     down = getattr(brain, "down", {})
     limited = getattr(brain, "limited", {})
-    current = getattr(brain, "current", "")
+    current = getattr(brain, "current", "") or next((n for n in names if n not in down), "")   # (before the first answer: the one that will answer)
+    table, mine = compatible(), {custom_ai.name(a["id"]): a["id"] for a in custom_ai.items()}
     out = []
     for name in chain():
         if name == "ollama":
@@ -578,19 +589,28 @@ def provider_status(brain) -> list[dict]:
             continue
         if name == "claude":
             label, detail = "Claude", "your Claude account"
-        elif name in OPENAI_COMPATIBLE:
-            label = OPENAI_COMPATIBLE[name][0]
-            detail = (os.environ.get(OPENAI_COMPATIBLE[name][3]) or OPENAI_COMPATIBLE[name][4]).split(",")[0]
-            if not os.environ.get(OPENAI_COMPATIBLE[name][2]):
-                out.append({"label": label, "status": "no key", "detail": "add a key in .env"})
+        elif name in table:
+            label = table[name][0]
+            detail = ((os.environ.get(table[name][3]) if table[name][3] else "") or table[name][4]).split(",")[0]
+            if name in mine:
+                detail += " · " + urllib.parse.urlsplit(table[name][1]).hostname
+            if not os.environ.get(table[name][2]):
+                out.append({"label": label, "status": "no key", "detail": "add a key in .env", **({"custom": mine[name]} if name in mine else {})})
                 continue
         else:
             continue
+        extra = {"custom": mine[name]} if name in mine else {}
         if label in down:
-            out.append({"label": label, "status": "offline", "detail": down[label]})
+            out.append({"label": label, "status": "offline", "detail": down[label], **extra})
         elif label in names:
             status = "active" if label == current else ("limited" if label in limited else "connected")
-            out.append({"label": label, "status": status, "detail": limited.get(label, detail)})
+            out.append({"label": label, "status": status, "detail": limited.get(label, detail), **extra})
         else:
-            out.append({"label": label, "status": "offline", "detail": "not available"})
-    return out
+            out.append({"label": label, "status": "offline", "detail": "not available", **extra})
+    return in_order(out)
+
+
+def in_order(rows: list[dict]) -> list[dict]:
+    """The one answering first, then the ones you switched to (the last one first), then the rest as they are tried."""
+    recent = [x for x in (schedule.get_setting("ai_recent") or []) if isinstance(x, str)]
+    return sorted(rows, key=lambda r: (r["status"] != "active", recent.index(r["label"]) if r["label"] in recent else len(recent)))

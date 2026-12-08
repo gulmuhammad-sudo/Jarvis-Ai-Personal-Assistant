@@ -337,6 +337,18 @@ body[data-state="thinking"] .iconbtn.stop { background: rgba(255, 107, 107, .16)
 .llm b { display: block; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .llm small { font-family: var(--sans); font-size: 11.5px; text-transform: capitalize; }
 .s-active { color: var(--green); } .s-connected { color: var(--cyan); } .s-limited { color: var(--amber); }
+.llm.on { border-color: rgba(var(--c-green), .55); background: rgba(var(--c-green), .08); } .llm.on b { color: var(--green); }
+.llm.on .ico { color: var(--green); background: rgba(var(--c-green), .14); }
+#modelList .item.on { border-color: rgba(var(--c-green), .5); background: rgba(var(--c-green), .06); } #modelList .item.on > div > b { color: var(--green); }
+.aiform { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid rgba(var(--c-accent), .35); border-radius: 12px; background: var(--surface-2); }
+.aiform .afrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .aiform .afend { justify-content: flex-end; }
+.aiform .afgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.aiform label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); } .aiform label .afrow { flex-wrap: nowrap; }
+.aiform input.txt { height: 36px; width: 100%; min-width: 0; border-radius: 10px; border: 1px solid var(--hair-2); background: var(--field); color: var(--text); padding: 0 11px; font: 13.5px var(--sans); outline: none; }
+.aiform input.txt:focus { border-color: rgba(var(--c-accent), .5); } .aiform .afchk { display: flex; gap: 8px; align-items: center; font-size: 12.5px; }
+.aiform #afMsg { color: var(--muted); font-size: 12px; } .aiform #afMsg.bad { color: var(--red); } .aiform .chip2 { min-height: 32px; padding: 4px 12px; font-size: 13px; }
+#constel { cursor: pointer; }
+#aiAdd { display: block; margin-top: 10px; } .aiform .btn { white-space: nowrap; flex-shrink: 0; }
 .s-offline { color: var(--red); } .s-no { color: var(--dim); }
 .llmfoot { text-align: center; margin-top: 6px; }
 .link { background: none; border: 0; color: var(--muted); font-size: 13px; padding: 2px 4px; }
@@ -1100,6 +1112,34 @@ body.rec .shell { padding-top: var(--recH, 38px); box-sizing: border-box; } body
 .plancard ul { margin: 0; padding: 0; } .plancard li i { font-style: normal; width: 14px; text-align: center; }
 .plancard li.doing { color: var(--cyan); } .plancard li.done { color: var(--green); } .plancard li.failed { color: var(--red); } .plancard li.skipped { color: var(--dim); text-decoration: line-through; }
 body.focus .plancard { display: none !important; }
+/* the first-start tour: a light on one thing at a time, with a short card beside it */
+#tour { position: fixed; inset: 0; z-index: 95; display: none; }
+#tour.on { display: block; }
+#tour .tback { position: absolute; inset: 0; }
+#tour .thole { position: fixed; border-radius: 14px; border: 2px solid rgba(var(--c-accent), .9); pointer-events: none;
+  box-shadow: 0 0 0 200vmax rgba(2, 6, 12, .62), 0 0 26px rgba(var(--c-accent), .45); transition: left .32s, top .32s, width .32s, height .32s; }
+#tour .thole.mid { left: 50% !important; top: 50% !important; width: 0 !important; height: 0 !important; border-color: transparent; }
+:root[data-theme="light"] #tour .thole { box-shadow: 0 0 0 200vmax rgba(22, 40, 80, .42), 0 0 26px rgba(var(--c-accent), .35); }
+#tour .tpop { position: fixed; width: min(340px, calc(100vw - 24px)); padding: 14px 16px 12px; border-radius: 14px; border: 1px solid rgba(var(--c-accent), .45);
+  background: var(--solid, #0b131c); color: var(--text); box-shadow: 0 18px 50px var(--shadow); transition: left .32s, top .32s; }
+#tour .tpop em { display: block; font: 500 10px var(--mono); letter-spacing: .1em; color: var(--cyan); text-transform: uppercase; margin-bottom: 6px; font-style: normal; }
+#tour .tpop h4 { margin: 0 0 6px; font-size: 15px; }
+#tour .tpop p { margin: 0 0 12px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+#tour .tpop p b { color: var(--text); font-weight: 600; }
+#tour .tbtns { display: flex; gap: 8px; align-items: center; } #tour .tbtns .sp { flex: 1; } #tour .tbtns .btn { height: 32px; }
+#tour .tskip { border: 0; background: none; color: var(--dim); cursor: pointer; font: inherit; font-size: 12.5px; padding: 0; }
+#tour .tskip:hover { color: var(--text); } #tour #tBack[hidden] { display: none; }
+body.touring .plancard { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { #tour .thole, #tour .tpop { transition: none; } }
+/* where you are: asked once, in the corner */
+.whcard { right: 18px; bottom: 84px; width: min(360px, calc(100vw - 36px)); z-index: 46; }
+body.focus .whcard:not([hidden]) { display: block !important; }
+.whcard p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted); } .whcard p b { color: var(--text); font-weight: 600; }
+.whcard .err { color: var(--red); } .whcard .labtns { display: flex; gap: 8px; flex-wrap: wrap; } .whcard .labtns .btn { height: 34px; }
+.whcard form { display: flex; gap: 8px; margin-top: 10px; }
+.whcard input.txt { flex: 1; min-width: 0; height: 34px; border-radius: 10px; border: 1px solid var(--hair-2); background: var(--field); color: var(--text); padding: 0 10px; font: 13px var(--sans); outline: none; }
+.whcard .labar.wait i { display: block; height: 100%; width: 30%; background: var(--cyan); animation: laWait 1.4s ease-in-out infinite; }
+.whcard .labar { height: 4px; border-radius: 4px; background: rgba(var(--c-ink), .15); overflow: hidden; margin: 4px 0 10px; }
 /* a new version: a card in the bottom-left corner */
 .upcard { left: 18px; right: auto; bottom: 84px; width: min(340px, calc(100vw - 36px)); z-index: 46; }
 body.focus .upcard:not([hidden]) { display: block !important; }
@@ -1771,6 +1811,7 @@ body.focus .hero { background: none; box-shadow: none; }
           <div class="list" id="localCard"><div class="empty">Checking for local AI…</div></div>
           <h4 class="sec">ALL AIs</h4>
           <div class="list" id="modelList"></div>
+          <div class="list" id="aiAdd"></div>
           <h4 class="sec">HOW TO SWITCH</h4>
           <div class="item"><span class="ico"><i data-ic="swap"></i></span><div><b>Press Use on a provider above, or say "Groq pe chalo" / "use OpenRouter"</b>
             <small>The one you pick answers first and the others stay as backup. "Automatic" goes back to the normal order. Live voice calls always use Gemini Live; switch to Classic style in Settings to talk to another AI by voice.</small></div></div>
@@ -1800,6 +1841,8 @@ body.focus .hero { background: none; box-shadow: none; }
 
           <div class="setrow"><div class="lbl"><b>First-time setup</b><small>Walk through the welcome setup again: name, language, voices, look, hands-free and AI keys.</small></div>
             <button class="btn" id="setupAgain"><i data-ic="refresh"></i>Run setup</button></div>
+          <div class="setrow"><div class="lbl"><b>Quick tour</b><small>A short look around the Command Center: what is where and what each part shows.</small></div>
+            <button class="btn" id="tourAgain"><i data-ic="eye"></i>Take the tour</button></div>
 
           <h4 class="sec">LANGUAGE</h4>
           <div class="setrow"><div class="lbl"><b>Language</b><small id="langInfo">Jarvis listens and replies in this language, with a matching voice. Pick one or type any other. You can also say "Urdu mein baat karo".</small></div>
@@ -2021,6 +2064,7 @@ body.focus .hero { background: none; box-shadow: none; }
 <aside class="plancard" id="planCard" aria-live="polite" hidden></aside>
 <aside class="plancard lacard" id="laCard" aria-live="polite" role="dialog" aria-label="Free AI on this PC" hidden></aside>
 <aside class="plancard upcard" id="upCard" aria-live="polite" role="dialog" aria-label="A new version" hidden></aside>
+<aside class="plancard whcard" id="whCard" aria-live="polite" role="dialog" aria-label="Where are you?" hidden></aside>
 <div class="fdock" id="fdock" role="toolbar" aria-label="Voice controls">
   <button id="fdHf" title="Hands-free" aria-label="Hands-free on or off" aria-pressed="false"><i data-ic="zap"></i></button>
   <button id="fdMic" class="fdmic" title="Talk (Ctrl+Space)" aria-label="Talk"><i data-ic="mic"></i></button>
@@ -2037,6 +2081,11 @@ body.focus .hero { background: none; box-shadow: none; }
   <div class="dbody" id="dBody"></div>
   <div class="dfoot"><button class="btn" id="dCopy"><i data-ic="note"></i>Copy</button></div>
 </aside>
+<div id="tour" role="dialog" aria-modal="true" aria-labelledby="tTitle" aria-describedby="tText">
+  <div class="tback"></div><div class="thole" id="tHole"></div>
+  <div class="tpop" id="tPop"><em id="tCount"></em><h4 id="tTitle"></h4><p id="tText"></p>
+    <div class="tbtns"><button class="tskip" id="tSkip">Skip the tour</button><span class="sp"></span><button class="btn" id="tBack">Back</button><button class="btn primary" id="tNext">Next</button></div></div>
+</div>
 <div class="setup" id="setup" role="dialog" aria-modal="true" aria-labelledby="sTitle">
   <div class="card sbox">
     <div class="sprog" id="sProg"></div>
@@ -2151,6 +2200,7 @@ const ICONS = {
   check: "M4 12l5 5L20 6",
   note: "M5 3h10l4 4v14H5zM14 3v5h5M8 13h8M8 17h6",
   x: "M6 6l12 12M18 6 6 18",
+  plus: "M12 5v14M5 12h14",
   edit: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4",
   briefcase: "M3 8h18v12H3zM8 8V5h8v3M3 13h18",
   swap: "M4 8h13l-3-3M20 16H7l3 3",
@@ -2222,7 +2272,7 @@ function go(view) {
   if (view === "conv") { scrollChat(); $("input2").focus(); }
   if (view === "memory" || view === "tools") loadInfo();
   if (view === "profile") loadProfile();
-  if (view === "models") { renderModels(); loadLocal(); }
+  if (view === "models") { renderModels(); loadLocal(); aiAddLoad(); }
   if (view === "dash") requestAnimationFrame(() => { sizeCanvases(); drawConstel(); });
   if (view === "planner") { loadPlanner(); lfReload(); }
   if (view === "tools") dxLoad();
@@ -3348,7 +3398,7 @@ const LLM_ABBR = { "Local AI": "PC", Claude: "C", Gemini: "G", Groq: "Gq", OpenR
 function stClass(st) { return st === "no key" || st === "not set up" ? "s-no" : `s-${st}`; }
 function renderLlms(llms) {
   setHTML($("llms"), llms.map(l => `
-    <div class="llm" title="${esc(l.detail || "")}"><span class="ico">${LLM_ABBR[l.label] || l.label[0]}</span>
+    <div class="llm${l.status === "active" ? " on" : ""}" title="${esc(l.status === "active" ? "Answering now · " : "")}${esc(l.detail || "")}"><span class="ico">${esc(LLM_ABBR[l.label] || l.label.slice(0, 2))}</span>
       <div style="min-width:0"><b>${esc(l.label)}</b><small class="${stClass(l.status)}">${esc(l.status)}</small></div></div>`).join(""));
 }
 function renderModels() {
@@ -3358,11 +3408,80 @@ function renderModels() {
       <small>${esc(b.providers.map(p => p.label).join(" → ") || "—")}: the next one takes over if one is busy</small></div>
       <button class="btn${b.preferred === "auto" ? " on" : ""}" data-use="auto" style="margin-left:auto">${b.preferred === "auto" ? "In use" : "Use"}</button></div>`
     + llms.map(l => `
-    <div class="item"><span class="ico">${LLM_ABBR[l.label] || l.label[0]}</span><div style="min-width:0">
-      <b>${esc(l.label)} <small class="${stClass(l.status)}" style="display:inline">· ${esc(l.status)}</small></b>
-      <small>${esc(l.detail || "")}</small></div>
-      ${usable.has(l.label) ? `<button class="btn${b.preferred === l.label ? " on" : ""}" data-use="${esc(l.label)}" style="margin-left:auto">${b.preferred === l.label ? "In use" : "Use"}</button>` : ""}</div>`).join("");
+    <div class="item${l.status === "active" ? " on" : ""}"><span class="ico">${esc(LLM_ABBR[l.label] || l.label.slice(0, 2))}</span><div style="min-width:0">
+      <b>${esc(l.label)} <small class="${stClass(l.status)}" style="display:inline">· ${l.status === "active" ? "answering now" : esc(l.status)}</small></b>
+      <small>${esc(l.detail || "")}${l.custom ? " · added by you" : ""}</small></div>
+      <span style="margin-left:auto;display:flex;gap:6px">${usable.has(l.label) ? `<button class="btn${b.preferred === l.label ? " on" : ""}" data-use="${esc(l.label)}">${b.preferred === l.label ? "In use" : "Use"}</button>` : ""}
+      ${l.custom ? `<button class="btn" data-rm-ai="${esc(l.custom)}" data-rm-name="${esc(l.label)}" title="Remove this AI and its key">Remove</button>` : ""}</span></div>`).join("");
   $("modelList").querySelectorAll("[data-use]").forEach(x => x.onclick = () => useBrain(x.dataset.use, null));
+  $("modelList").querySelectorAll("[data-rm-ai]").forEach(x => x.onclick = async () => {
+    if (!confirm(`Remove ${x.dataset.rmName}? Its key is deleted from this PC.`)) return;
+    x.disabled = true;
+    const j = await (await post("/api/custom_ai", { action: "remove", id: x.dataset.rmAi })).json().catch(() => ({}));
+    aiNote = j.ok ? `Removed ${x.dataset.rmName} and its key.` : j.error || "Couldn't remove it.";
+    aiAddLoad(); await poll(); renderModels();
+  });
+}
+
+// ---------- your own AIs: ChatGPT, Claude, Mistral, Grok or any service that works like OpenAI's, with your key ----------
+let aiAddInfo = null, aiAddOpen = false, aiNote = "";
+async function aiAddLoad() {
+  try { aiAddInfo = await (await post("/api/custom_ai", { action: "list" })).json(); } catch { aiAddInfo = null; }
+  aiAddPaint();
+}
+function aiAddPaint() {
+  const box = $("aiAdd"), I = aiAddInfo;
+  if (!I || !I.presets) { box.innerHTML = ""; return; }
+  const full = I.items.length >= I.max;
+  if (!aiAddOpen) {
+    box.innerHTML = `<div class="item"><span class="ico">${icon("plus")}</span><div style="min-width:0;flex:1"><b>Add another AI</b>
+      <small>${aiNote ? `<span class="s-active">${esc(aiNote)}</span> ` : ""}${full ? `You have ${I.max} of your own AIs: remove one to add another.` : "ChatGPT, Claude, Mistral, Grok or any service that works like OpenAI's: its name, your API key and the model."}</small></div>
+      <button class="btn on" id="aiAddOpen"${full ? " disabled" : ""}>${icon("plus")}Add an AI</button></div>`;
+    $("aiAddOpen").onclick = () => { aiAddOpen = true; aiAddPaint(); setTimeout(() => $("afName").focus(), 50); };
+    return;
+  }
+  box.innerHTML = `<form class="aiform" id="aiForm" autocomplete="off">
+    <b>Add an AI</b>
+    <div class="afrow" id="afPre">${I.presets.map(p => `<button type="button" class="chip2" data-pre="${esc(p.id)}">${esc(p.label)}</button>`).join("")}<button type="button" class="chip2" data-pre="">Other</button></div>
+    <div class="afgrid">
+      <label>Name<input class="txt" id="afName" maxlength="30" placeholder="e.g. ChatGPT" spellcheck="false"></label>
+      <label>Address<input class="txt" id="afUrl" maxlength="200" placeholder="https://api.openai.com/v1" spellcheck="false"></label>
+      <label>API key<input class="txt" id="afKey" type="password" maxlength="300" placeholder="Paste your key" spellcheck="false"></label>
+      <label>Model<span class="afrow"><input class="txt" id="afModel" maxlength="120" list="afModels" placeholder="e.g. gpt-4o-mini" spellcheck="false"><button type="button" class="btn" id="afCheck">Check key</button></span></label>
+    </div>
+    <datalist id="afModels"></datalist>
+    <label class="afchk"><input type="checkbox" id="afVision"> It can look at pictures (for screenshots)</label>
+    <small id="afMsg">Your key is stored encrypted on this PC and only sent to that address.</small>
+    <div class="afrow afend"><button type="button" class="btn" id="afCancel">Cancel</button><button type="submit" class="btn on" id="afSave">Add</button></div></form>`;
+  const msg = (t, bad) => { $("afMsg").textContent = t; $("afMsg").classList.toggle("bad", !!bad); };
+  $("afPre").querySelectorAll("[data-pre]").forEach(c => c.onclick = () => {
+    $("afPre").querySelectorAll(".chip2").forEach(x => x.classList.toggle("on", x === c));
+    const p = I.presets.find(x => x.id === c.dataset.pre);
+    $("afName").value = p ? p.label : ""; $("afUrl").value = p ? p.base_url : ""; $("afModel").placeholder = p ? p.hint : "the model's name";
+    msg(p ? `Get a key at ${p.keys}. Your key is stored encrypted on this PC and only sent to that address.` : "Type the service's address (the part up to /v1) and the model's name.");
+    (p ? $("afKey") : $("afName")).focus();
+  });
+  $("afCancel").onclick = () => { aiAddOpen = false; aiAddPaint(); };
+  $("afCheck").onclick = async () => {
+    $("afCheck").disabled = true; msg("Asking the service…");
+    const j = await (await post("/api/custom_ai", { action: "models", base_url: $("afUrl").value, key: $("afKey").value })).json().catch(() => ({ error: "Couldn't ask the service." }));
+    $("afCheck").disabled = false;
+    if (j.error) return msg(j.error, true);
+    $("afModels").innerHTML = j.models.map(m => `<option value="${esc(m)}">`).join("");
+    msg(j.models.length ? `The key works: ${j.models.length} models. Click the Model box to pick one.` : "The key works. Type the model's name.");
+    if (!$("afModel").value && j.models.length) $("afModel").focus();
+  };
+  $("aiForm").onsubmit = async e => {
+    e.preventDefault();
+    $("afSave").disabled = true; msg("Adding…");
+    const j = await (await post("/api/custom_ai", { action: "add", label: $("afName").value, base_url: $("afUrl").value, key: $("afKey").value,
+      model: $("afModel").value, vision: $("afVision").checked })).json().catch(() => ({ error: "Couldn't add it." }));
+    $("afSave").disabled = false;
+    if (j.error) return msg(j.error, true);
+    aiAddOpen = false; aiAddInfo.items = j.items; aiAddPaint();
+    aiNote = `Added ${j.ai.label}. Press Use beside it to talk to it first.`; aiAddPaint();
+    await poll(); renderModels();
+  };
 }
 
 // ---------- local AI (Ollama) ----------
@@ -5471,24 +5590,81 @@ function drawWave(t) {
     g.fillRect(i * bw + bw * 0.25, (h - bh) / 2, bw * 0.5, bh);
   }
 }
-function drawConstel() {
+// ---------- the memory graph: your memories as a small living network ----------
+const cn = { pts: [], edges: [], sig: [], key: "", last: 0, run: false };
+function constelBuild(w, h) {
+  const real = constelN, n = real + Math.max(9, 16 - real), pad = 9, pts = [];
+  let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < n; i++) {                         // spread out: the farthest of a few tries
+    let best = null, bestD = -1;
+    for (let k = 0; k < 14; k++) {
+      const x = pad + rnd() * (w - 2 * pad), y = pad + rnd() * (h - 2 * pad);
+      const d = pts.length ? Math.min(...pts.map(p => (p.x - x) ** 2 + (p.y - y) ** 2)) : 1;
+      if (d > bestD) { bestD = d; best = { x, y }; }
+    }
+    pts.push({ ...best, real: i < real, r: i < real ? 2.3 + (i % 3) * 0.55 : 1.3, ph: rnd() * 6.28 });
+  }
+  const seen = new Set(), edges = [];
+  pts.forEach((p, i) => {
+    const near = pts.map((q, j) => [j, (q.x - p.x) ** 2 + (q.y - p.y) ** 2]).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]);
+    for (const [j, d] of near.slice(0, p.real ? 3 : 2)) {
+      const k = i < j ? `${i}-${j}` : `${j}-${i}`;
+      if (!seen.has(k) && Math.sqrt(d) < Math.max(w, h) * 0.42) { seen.add(k); edges.push([i, j]); }
+    }
+  });
+  Object.assign(cn, { pts, edges, sig: [] });
+}
+function constelFrame(t) {
   const cv = $("constel"), g = cv.getContext("2d"), w = cv.clientWidth, h = cv.clientHeight;
   if (!w || !h) return;
+  const foot = cv.closest(".card").querySelector(".llmfoot"), cb = cv.getBoundingClientRect();
+  const under = foot ? Math.max(0, cb.bottom - foot.getBoundingClientRect().top + 4) : 0;    // keep clear of "View memory"
+  const key = `${w}x${h}:${constelN}:${Math.round(under)}`;
+  if (key !== cn.key) { cn.key = key; constelBuild(w, Math.max(40, h - under)); }
+  const calm = mgCalm(), dt = Math.min(0.1, ((t - (cn.last || t)) / 1000)); cn.last = t;
+  const at = p => calm ? [p.x, p.y] : [p.x + Math.sin(t / 2600 + p.ph) * 2.4, p.y + Math.cos(t / 3100 + p.ph) * 2.4];
+  const pos = cn.pts.map(at), c = THEME.wave.idle, lit = new Set();
+  // little lights travel between memories that belong together
+  const live = cn.edges.map((e, i) => [e, i]).filter(([[a, b]]) => cn.pts[a].real || cn.pts[b].real);
+  if (!calm && live.length && cn.sig.length < Math.min(3, live.length) && Math.random() < dt * 1.6) {
+    const [, i] = live[Math.floor(Math.random() * live.length)];
+    cn.sig.push({ e: i, s: 0, back: Math.random() < 0.5 });
+  }
+  cn.sig = cn.sig.filter(s => (s.s += dt * 0.55) < 1);
+  cn.sig.forEach(s => lit.add(s.e));
   g.clearRect(0, 0, w, h);
-  const n = Math.max(5, constelN + 4);
-  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-  const pts = Array.from({ length: n }, (_, i) => [w * (0.06 + 0.88 * (i / (n - 1))), h * (0.2 + rnd() * 0.6)]);
-  g.strokeStyle = `rgba(${THEME.wave.idle},.3)`; g.lineWidth = 1;
-  g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
-  for (let i = 0; i + 3 < n; i += 3) { g.beginPath(); g.moveTo(...pts[i]); g.lineTo(...pts[i + 3]); g.strokeStyle = `rgba(${THEME.wave.idle},.12)`; g.stroke(); }
-  pts.forEach(([x, y], i) => {
-    const real = i < constelN;
-    g.fillStyle = real ? THEME.text : `rgba(${THEME.wave.idle},.4)`;
-    g.shadowColor = `rgb(${THEME.wave.idle})`; g.shadowBlur = real ? 6 : 0;
-    g.beginPath(); g.arc(x, y, real ? 2.6 : 1.6, 0, Math.PI * 2); g.fill();
+  g.lineCap = "round";
+  cn.edges.forEach(([a, b], i) => {
+    const A = cn.pts[a], B = cn.pts[b], both = A.real && B.real, one = A.real || B.real;
+    g.strokeStyle = `rgba(${c},${lit.has(i) ? 0.55 : both ? 0.34 : one ? 0.2 : 0.08})`;
+    g.lineWidth = both ? 1.2 : 1;
+    g.beginPath(); g.moveTo(...pos[a]); g.lineTo(...pos[b]); g.stroke();
+  });
+  cn.sig.forEach(s => {
+    const [a, b] = cn.edges[s.e], k = s.back ? 1 - s.s : s.s, [x1, y1] = pos[a], [x2, y2] = pos[b];
+    g.fillStyle = `rgba(${c},${Math.sin(s.s * Math.PI)})`; g.shadowColor = `rgb(${c})`; g.shadowBlur = 10;
+    g.beginPath(); g.arc(x1 + (x2 - x1) * k, y1 + (y2 - y1) * k, 2, 0, Math.PI * 2); g.fill();
+  });
+  cn.pts.forEach((p, i) => {
+    const [x, y] = pos[i];
+    if (p.real) {
+      const breathe = calm ? 0.5 : 0.5 + 0.5 * Math.sin(t / 900 + p.ph);
+      g.strokeStyle = `rgba(${c},${0.1 + 0.18 * breathe})`; g.lineWidth = 1; g.shadowBlur = 0;
+      g.beginPath(); g.arc(x, y, p.r + 3 + 2 * breathe, 0, Math.PI * 2); g.stroke();
+    }
+    g.fillStyle = p.real ? THEME.text : `rgba(${c},.35)`;
+    g.shadowColor = `rgb(${c})`; g.shadowBlur = p.real ? 9 : 0;
+    g.beginPath(); g.arc(x, y, p.r, 0, Math.PI * 2); g.fill();
   });
   g.shadowBlur = 0;
 }
+function drawConstel() { constelFrame(performance.now()); if (!cn.run && !mgCalm()) { cn.run = true; constelLoop(); } }
+function constelLoop() {                                // about 30 frames a second, only while you can see it
+  const cv = $("constel");
+  if (document.hidden || !cv.offsetParent || document.body.classList.contains("focus")) { setTimeout(constelLoop, 800); return; }
+  requestAnimationFrame(t => { if (t - (cn.drawn || 0) > 32) { cn.drawn = t; constelFrame(t); } constelLoop(); });
+}
+$("constel").onclick = () => go("memory");
 // Full 60 fps only while something is happening; a calm 30 fps when standing by, 15 when Jarvis
 // is in the background. Keeps the GPU (and battery) free for you.
 let lastDraw = 0;
@@ -6411,6 +6587,7 @@ $("sSkip").onclick = async () => {
   applyTheme(S.themeBefore); voiceId = S.voiceBefore; applyFace(S.faceBefore || faceMode);
   await post("/api/setup", {});
   $("setup").classList.remove("open");
+  tourMaybe();
 };
 document.querySelectorAll("[data-setup-theme]").forEach(b => b.onclick = () => { S.theme = b.dataset.setupTheme; pickOpt("data-setup-theme", S.theme); applyTheme(S.theme); });
 document.querySelectorAll("[data-setup-face]").forEach(b => b.onclick = () => { S.face = b.dataset.setupFace; pickOpt("data-setup-face", S.face); applyFace(S.face); });
@@ -6420,6 +6597,139 @@ document.querySelectorAll("#setup [data-wake]").forEach(b => b.onclick = () => {
 $("sReadTest").onclick = () => { voiceId = $("sReadVoice").value; stopSpeaking(); speak(voiceId.startsWith("ur-") ? "السلام علیکم! آپ سے مل کر خوشی ہوئی۔" : `Hello! I'm ${$("sName").value.trim() || AGENT}. Nice to meet you.`, true, true); };
 $("sName").onkeydown = $("sCall").onkeydown = $("sLangOther").onkeydown = e => { if (e.key === "Enter") $("sNext").click(); };
 $("setupAgain").onclick = () => openSetup(true);
+
+// ---------- the first-start tour: what is where, one thing at a time ----------
+const dashCard = id => `.dash .card:has(#${id})`;
+const TOUR = [
+  { t: `Hi, I'm ${AGENT}`, p: `Here is a quick look around, about a minute. <b>Next</b> or the arrow keys go on, <b>Esc</b> ends it.` },
+  { sel: [".hero"], any: true, t: "This is me", p: `I move when I listen, think or talk. <b>Click me</b> to talk, or say <b>"${AGENT}"</b> when the wake word is on. Drag to turn me, scroll to zoom.` },
+  { sel: [".fdock"], face: true, t: "Your controls", p: "Talk, hands-free, spoken replies on or off, stop, and the button that shows everything around me. Let's open that now." },
+  { sel: [".voicecard", "#voiceBtn"], t: "Talk", p: `Press the microphone to talk, or <b>Ctrl+Space</b>; the pill says what I'm doing. <b>Hands-free</b> keeps me listening, so you don't press anything.` },
+  { sel: ["#form"], t: "Type to me", p: `Ask anything or give me a job here (<b>Ctrl+K</b>): open apps, look things up, write, remember, set reminders and more.` },
+  { sel: [".dash .row1 > .card:first-child"], t: "Core status", p: "Whether my parts are working: the AI core, memory, voice, tools, which brain is answering, and the system." },
+  { sel: [dashCard("feed")], t: "Activity", p: "What happens right now, live: what you asked, the tools I use and what came back. <b>Clear</b> empties the list." },
+  { sel: [dashCard("agents")], t: "Agents", p: "My helpers for research, the browser, memory, tasks, your screen and the PC. The one at work says <b>Active</b>." },
+  { sel: [dashCard("timeline")], t: "Timeline", p: "Today's reminders, alarms and timers, the next one first. Try: \"set an alarm for 7 am\"." },
+  { sel: [".dash .card:has(.quick)"], t: "Shortcuts", p: "One click for things you ask often: the daily briefing, prayer times, a look at your screen, voice chat." },
+  { sel: [dashCard("gauges")], t: "System", p: "Your PC right now: processor, graphics, memory, disk and power." },
+  { sel: [dashCard("constel")], t: "Memory", p: "What I remember about you, how long this conversation is and how many tools I used. <b>View memory</b> shows and changes it." },
+  { sel: [dashCard("llms")], t: "Models", p: "The AIs I think with, the free one on this PC first, and which one is answering. <b>Manage providers</b> adds or changes them." },
+  { sel: ["#nav"], t: "Every section", p: "Conversations, Memory, <b>My day</b> (Planner, Daily, Studio), <b>AI &amp; tools</b>, <b>Me &amp; privacy</b> and Settings: every part of the app." },
+  { sel: ["#sysstat"], t: "Status", p: "How everything is going. A pill lights up while the microphone or something else is in use." },
+  { sel: ["#stopBtn", "#lockBtn"], t: "Stop and lock", p: `<b>Stop</b> ends whatever I'm doing (or press <b>Esc</b> twice). <b>Lock</b> closes the app until you open it again.` },
+  { sel: ["#detailsBtn", '.toolbar [data-go="settings"]', "#moreBtn"], t: "Settings and more", p: "The first button shows just my face, or the panels around me. <b>Settings</b> has everything: voice, language, look, updates, privacy. <b>More</b> has new conversation, spoken replies, language and theme." },
+  { t: "That's it!", p: `Say hello or type to start. You can take this tour again in <b>Settings › Quick tour</b>.` },
+];
+const tour = { on: false, at: 0, plan: [], face: false, auto: false };
+const tourEls = s => (s.sel || []).map(q => { try { return document.querySelector(q); } catch (e) { return null; } })
+  .filter(el => el && el.getClientRects().length && el.getBoundingClientRect().width > 0);
+function tourPlan() {                                         // the steps this window can show, the panels around the face counted
+  const f = document.body.classList.contains("focus");
+  const now = TOUR.map(s => !s.sel || (s.any || !!s.face && f) && tourEls(s).length > 0);   // the dock is only there with just the face
+  document.body.classList.remove("focus");                     // (measured in one go: nothing is painted in between)
+  const full = TOUR.map(s => !!s.sel && !s.face && !s.any && tourEls(s).length > 0);
+  document.body.classList.toggle("focus", f);
+  return TOUR.map((s, i) => i).filter(i => now[i] || full[i]);
+}
+function tourPlace() {
+  if (!tour.on) return;
+  const s = TOUR[tour.plan[tour.at]], hole = $("tHole"), pop = $("tPop"), els = tourEls(s), pad = 6, gap = 14, W = innerWidth, H = innerHeight;
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  if (!s.sel || !els.length) {
+    hole.classList.add("mid");
+    pop.style.left = `${Math.round((W - pw) / 2)}px`; pop.style.top = `${Math.round((H - ph) / 2)}px`; return;
+  }
+  const rs = els.map(el => el.getBoundingClientRect());
+  const r = { l: Math.max(4, Math.min(...rs.map(x => x.left)) - pad), t: Math.max(4, Math.min(...rs.map(x => x.top)) - pad),
+              r: Math.min(W - 4, Math.max(...rs.map(x => x.right)) + pad), b: Math.min(H - 4, Math.max(...rs.map(x => x.bottom)) + pad) };
+  hole.classList.remove("mid");
+  Object.assign(hole.style, { left: `${r.l}px`, top: `${r.t}px`, width: `${r.r - r.l}px`, height: `${r.b - r.t}px` });
+  const cx = Math.min(Math.max(12, (r.l + r.r) / 2 - pw / 2), W - pw - 12), cy = Math.min(Math.max(12, (r.t + r.b) / 2 - ph / 2), H - ph - 12);
+  const spots = [[cx, r.b + gap, r.b + gap + ph <= H - 8], [cx, r.t - gap - ph, r.t - gap - ph >= 8],
+                 [r.r + gap, cy, r.r + gap + pw <= W - 8], [r.l - gap - pw, cy, r.l - gap - pw >= 8]];
+  const [x, y] = spots.find(p => p[2]) || [cx, H - ph - 96];   // bigger than the room around it: over its lower part
+  pop.style.left = `${Math.round(x)}px`; pop.style.top = `${Math.round(y)}px`;
+}
+function tourShow(at) {
+  if (at >= tour.plan.length) return tourEnd();
+  tour.at = Math.max(0, at);
+  const s = TOUR[tour.plan[tour.at]], n = tour.plan.length, last = tour.at === n - 1;
+  if (s.sel && !s.face && !s.any && document.body.classList.contains("focus")) { applyDetails(true); return setTimeout(() => tourShow(tour.at), 120); }
+  if (s.face && !document.body.classList.contains("focus")) { applyDetails(false); return setTimeout(() => tourShow(tour.at), 120); }
+  $("tCount").textContent = `${tour.at + 1} of ${n}`;
+  $("tTitle").textContent = s.t; $("tText").innerHTML = s.p;
+  $("tBack").hidden = tour.at === 0;
+  $("tNext").textContent = last ? "Start" : tour.at === 0 ? "Show me" : "Next";
+  $("tSkip").hidden = last;
+  const el = tourEls(s)[0];
+  if (el) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  tourPlace(); setTimeout(tourPlace, 90);
+  $("tNext").focus({ preventScroll: true });
+}
+function tourStart(auto = false) {
+  if (tour.on) return;
+  if ($("setup").classList.contains("open") || lkS.locked) { if (auto) setTimeout(() => tourStart(true), 3000); return; }
+  if (xpEl) xpClose(true);
+  $("topMenu").hidden = true;
+  go("dash");
+  Object.assign(tour, { on: true, auto, face: document.body.classList.contains("focus"), plan: tourPlan() });
+  document.body.classList.add("touring"); $("tour").classList.add("on");
+  tourShow(0);
+}
+function tourEnd() {
+  if (!tour.on) return;
+  tour.on = false;
+  $("tour").classList.remove("on"); document.body.classList.remove("touring");
+  if (tour.face && !document.body.classList.contains("focus")) applyDetails(false);    // back to how you had it
+  post("/api/tour", {});                                       // seen: it won't come by itself again
+  setTimeout(whMaybe, 700);                                    // then, once: where you are
+}
+async function tourMaybe() {
+  let s; try { s = await (await fetch(`/api/setup?token=${TOKEN}`, { cache: "no-store" })).json(); } catch (e) { return; }
+  if (s.done && s.tour) setTimeout(() => tourStart(true), 1500);
+  else if (s.done && s.where) setTimeout(whMaybe, 1500);            // no tour (or seen): where you are
+}
+// ---------- where you are: asked once, after the tour ----------
+async function whMaybe() {
+  let j; try { j = await (await fetch(`/api/where?token=${TOKEN}`, { cache: "no-store" })).json(); } catch { return; }
+  if (!j.ask) return;
+  if (tour.on || $("setup").classList.contains("open") || lkS.locked) { setTimeout(whMaybe, 4000); return; }
+  if (j.loc && ["saved", "pc", ".env"].includes(j.loc.source)) { post("/api/where", { action: "later" }); return; }   // you told it already
+  whAsk(j.loc || {});
+}
+function whAsk(loc, err = "") {
+  const box = $("whCard"), guess = loc.city && loc.source === "auto" ? loc.city + (loc.country ? ", " + loc.country : "") : "";
+  box.hidden = false; box.dataset.loc = JSON.stringify(loc);
+  box.innerHTML = `<h4>${icon("pin")}<span>Where are you?</span><button id="whX" title="Not now" aria-label="Not now">${icon("x")}</button></h4>
+    <p>Your city makes the weather, prayer times and news right for you. It stays on this PC.</p>
+    ${guess ? `<p>From your internet connection it looks like <b>${esc(guess)}</b>.</p>` : ""}${err ? `<p class="err">${esc(err)}</p>` : ""}
+    <div class="labtns"><button class="btn on" id="whPc">${icon("pin")}Use this PC's location</button>${guess ? `<button class="btn" id="whOk">Yes, that's right</button>` : ""}<button class="btn" id="whLater">Not now</button></div>
+    <form id="whForm" autocomplete="off"><input class="txt" id="whCity" maxlength="80" placeholder="Or type your city" aria-label="Your city"><button class="btn" type="submit">Save</button></form>`;
+  $("whX").onclick = $("whLater").onclick = () => { post("/api/where", { action: "later" }); box.hidden = true; };
+  $("whPc").onclick = () => whSend({ action: "pc" }, "Asking Windows where this PC is…");
+  if ($("whOk")) $("whOk").onclick = () => whSend({ action: "ok" }, "Saving…");
+  $("whForm").onsubmit = e => { e.preventDefault(); if ($("whCity").value.trim()) whSend({ action: "city", city: $("whCity").value.trim() }, "Finding it on the map…"); };
+}
+async function whSend(body, wait) {
+  const box = $("whCard"), loc = JSON.parse(box.dataset.loc || "{}");
+  box.innerHTML = `<h4>${icon("pin")}<span>Where are you?</span></h4><p>${esc(wait)}</p><div class="labar wait"><i></i></div>`;
+  const j = await (await post("/api/where", body)).json().catch(() => ({ error: "Couldn't save it just now." }));
+  if (j.error || !j.ok) return whAsk(loc, j.error || "Couldn't save it just now.");
+  box.innerHTML = `<h4>${icon("pin")}<span>Saved</span></h4><p><b>${esc(j.loc.city)}${j.loc.country ? ", " + esc(j.loc.country) : ""}</b>: weather, prayer times and news now use it. Change it any time by saying "I live in …".</p>`;
+  $("fLoc").textContent = j.loc.city;
+  setTimeout(() => { box.hidden = true; }, 4500);
+}
+
+$("tNext").onclick = () => tourShow(tour.at + 1);
+$("tBack").onclick = () => tourShow(tour.at - 1);
+$("tSkip").onclick = () => tourEnd();
+$("tourAgain").onclick = () => tourStart();
+document.addEventListener("keydown", e => {
+  if (!tour.on) return;
+  const k = { Escape: () => tourEnd(), ArrowRight: () => tourShow(tour.at + 1), ArrowLeft: () => tourShow(tour.at - 1) }[e.key];
+  if (k) { e.preventDefault(); e.stopImmediatePropagation(); k(); }
+}, true);
+window.addEventListener("resize", () => tourPlace());
 
 // ---------- the clock goes in the middle of the window, but never on top of the search bar ----------
 function placeClock() {
@@ -6506,7 +6816,7 @@ requestAnimationFrame(placeClock); setTimeout(placeClock, 600);
 applyTheme();
 applyFace(faceMode);
 lkShow();
-if (!lkS.locked) openSetup();          // first run: the welcome setup
+if (!lkS.locked) openSetup().then(tourMaybe);          // first run: the welcome setup, then the tour once
 sizeCanvases(); drawConstel();
 requestAnimationFrame(frame);
 setInterval(tick, 1000); tick();
